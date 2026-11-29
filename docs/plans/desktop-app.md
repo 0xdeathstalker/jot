@@ -125,6 +125,10 @@ frameless (without the drag bar of 3.3 the window could not be moved) and the tr
       `src/desktop/hotkey-dialog.tsx`). Press a combo with Ctrl or Alt; the shell registers the
       new one before dropping the old, so "taken" keeps the current one. Saved by the shell in
       `hotkey.txt` (works even if the page cannot load).
+      Recording mode (owner, 2026-11-29, like Raycast): the box shows the current hotkey as
+      keycaps, "Record new hotkey" on hover; a click records. Held keys show live, "Recording…"
+      below, and Cancel (Esc) / Save (Enter) replace the Close button. Esc while recording
+      cancels, not the dialog. A saved hotkey turns the box's border green (no "Saved." text).
 - [x] **3.7** Owner feedback (2026-11-22):
   - The switcher and the phone sidebar blur what is behind them instead of darkening it
     (`overlayClassName` on `DialogContent`; the drawer backdrop in `sidebar.tsx`).
