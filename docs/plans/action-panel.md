@@ -435,6 +435,8 @@ on-screen keyboard. A button closes the keyboard.
 - [ ] **9.1** Android: `index.html` already has `interactive-widget=resizes-content`, so the page
       shrinks above the keyboard and `bottom-*` already works there. Confirm it on a real phone.
 - [x] **9.2** ~~iOS ignores that setting.~~ Dropped: iOS keeps fixed bars above the keyboard too (see Done as).
+      Reopened 2026-11-29: only Chrome on iOS does; Safari and the PWA put the keyboard over the bar.
+      Now a measured lift, `docs/plans/phone-toolbar-keyboard.md`.
   - `hooks/use-keyboard-inset.ts` reads `window.visualViewport`:
     `inset = innerHeight - visualViewport.height - visualViewport.offsetTop`. It listens to
     `resize` and `scroll`.

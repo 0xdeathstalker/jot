@@ -361,6 +361,9 @@ Rules:
 - Inputs need **≥ 16px** font, or Safari zooms in.
 - Use `viewport-fit=cover` + `env(safe-area-inset-*)`, and set `overscroll-behavior: none`.
 - There's no share-target API and no install prompt on iOS, so show your own install hint.
+- The keyboard covers `position: fixed; bottom` bars in Safari and the PWA, not in Chrome on iOS,
+  which lifts them itself but reports the same `visualViewport`. `hooks/use-keyboard-lift.ts`
+  measures and lifts, skipping `CriOS` (`docs/plans/phone-toolbar-keyboard.md`).
 
 ### Cloudflare traps
 

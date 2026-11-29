@@ -38,6 +38,7 @@ import { imageFiles } from "@/editor/images"
 import { LinkBox } from "@/editor/link-box"
 import type { Notify } from "@/editor/notice"
 import { getTitleAndPreview } from "@/features/notes/note-meta"
+import { useKeyboardLift } from "@/hooks/use-keyboard-lift"
 import { useLayout } from "@/hooks/use-layout"
 import { useToolbarHidden } from "@/hooks/use-toolbar-hidden"
 import { shortcutKeys } from "@/lib/platform"
@@ -178,10 +179,12 @@ export function Toolbar({
   const [hidden, setHidden] = useToolbarHidden()
   const collapsed = hidden && !inBar
 
-  // Phone (phase 9): iOS and Android already keep this bottom-fixed bar above the keyboard (no
-  // extra lift; adding the keyboard height doubled it). The close-keyboard button was removed
-  // (owner, 2026-11-28): it pushed the bar past the screen width.
+  // Phone (phase 9): Chrome keeps this bottom-fixed bar above the keyboard, Safari puts the
+  // keyboard over it; useKeyboardLift lifts it only when it is covered. The close-keyboard button
+  // was removed (owner, 2026-11-28): it pushed the bar past the screen width.
   const phone = useLayout() === "phone"
+  const barRef = React.useRef<HTMLDivElement>(null)
+  useKeyboardLift(barRef, phone)
   // Counted only while collapsed: getText on every keystroke is wasted work otherwise.
   const chars = useEditorState({
     editor,
@@ -190,6 +193,7 @@ export function Toolbar({
 
   return (
     <div
+      ref={barRef}
       role="toolbar"
       aria-label="Formatting"
       // As wide as its buttons, centred, sticky at the top. Compact like Raycast Notes: 28px
