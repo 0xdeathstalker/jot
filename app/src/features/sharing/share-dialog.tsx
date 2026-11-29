@@ -26,6 +26,10 @@ import {
 const SELECTED =
   "aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90"
 
+// A tab panel. Its overflow-y-auto clips sideways too, which cut the 3px focus ring of buttons at
+// its edges: 4px of padding gives the ring room, and -mx-1 keeps the content where it was.
+const PANEL = "-mx-1 min-h-0 overflow-y-auto px-1 pt-2 pb-1"
+
 const MESSAGES: Record<string, string> = {
   offline: "Go online to share this note.",
   full: "This note already has the maximum number of other people. Remove someone first.",
@@ -124,7 +128,7 @@ export function ShareDialog({
             <TabsTrigger value="people">People{info ? ` (${others.length})` : ""}</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="link" className="min-h-0 overflow-y-auto pt-2">
+          <TabsContent value="link" className={PANEL}>
             {error && !info ? (
               <p role="alert" className="text-sm text-destructive">
                 {error}
@@ -185,7 +189,7 @@ export function ShareDialog({
             )}
           </TabsContent>
 
-          <TabsContent value="people" className="min-h-0 overflow-y-auto pt-2">
+          <TabsContent value="people" className={PANEL}>
             {error && !info ? (
               <p role="alert" className="text-sm text-destructive">
                 {error}
