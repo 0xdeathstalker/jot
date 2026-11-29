@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jot · Manifesto</title>
+    <link rel="stylesheet" href="./shared.css" />
+    <style>
+      /* Typographic: big quiet words, a strikethrough "saving…" that Jot never shows,
+         and the promises as numbered footnotes. */
+      body {
+        display: flex;
+        flex-direction: column;
+        padding: 24px clamp(16px, 6vw, 80px) 80px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.875rem;
+      }
+      header .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 650;
+      }
+      header .mark {
+        width: 1.5rem;
+        height: 1.5rem;
+      }
+      main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        max-width: 52rem;
+        padding: 10vh 0 6vh;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(2.5rem, 7.5vw, 5.5rem);
+        line-height: 1;
+        letter-spacing: -0.035em;
+        font-weight: 700;
+      }
+      h1 .soft {
+        color: var(--muted-foreground);
+        font-weight: 500;
+      }
+      h1 sup {
+        font-size: 0.25em;
+        font-weight: 600;
+        color: var(--primary);
+        vertical-align: 2.6em;
+        letter-spacing: 0;
+        margin-left: 0.1em;
+      }
+      .never {
+        margin: 1.5rem 0 2.5rem;
+        font-size: 1.0625rem;
+        color: var(--muted-foreground);
+      }
+      .never s {
+        text-decoration-color: var(--primary);
+        text-decoration-thickness: 2px;
+      }
+      .cta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem 1.25rem;
+        align-items: center;
+      }
+      .cta .btn {
+        height: 3rem;
+        padding: 0 1.25rem;
+        font-size: 1rem;
+      }
+      .cta p {
+        margin: 0;
+      }
+      .error {
+        margin: 1rem 0 0;
+        max-width: 32rem;
+      }
+      footer {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+        gap: 1rem 2rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--border);
+        font-size: 0.8125rem;
+        color: var(--muted-foreground);
+      }
+      footer b {
+        color: var(--primary);
+        font-weight: 600;
+        margin-right: 0.35rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="brand"><span class="mark" data-mark></span>Jot</span>
+    </header>
+
+    <main>
+      <h1>
+        Write it down.<sup>1</sup><br />
+        <span class="soft">It's on your phone.<sup>2</sup></span
+        ><br />
+        <span class="soft">Even offline.<sup>3</sup></span>
+      </h1>
+      <p class="never">No <s>Saving…</s> spinner. Ever.</p>
+      <div class="cta">
+        <button class="btn btn-primary"><span class="g" data-g></span>Continue with Google</button>
+        <p class="muted" data-lead></p>
+      </div>
+      <p class="error" role="alert" data-error hidden></p>
+    </main>
+
+    <footer>
+      <div><b>1</b>Typing never waits on the network. Your notes live on this device first.</div>
+      <div><b>2</b>Edits reach your other devices, Windows or iPhone, in about a second.</div>
+      <div><b>3</b>Offline edits merge on their own when you reconnect.</div>
+      <div><b>·</b>Invite only. Share a note with up to two people you trust.</div>
+    </footer>
+    <script src="./shared.js"></script>
+  </body>
+</html>

@@ -1,0 +1,164 @@
+# Plan: Command-bar login screen
+
+Status (2026-11-29): **design under review**. No code yet; implementation waits for the owner's
+approval.
+Source: owner request, 2026-11-29. Two rounds of mockups; "B. Command bar + get the app" chosen,
+with the install dialog for the Windows warning.
+
+## Context
+
+The login screen (`app/src/auth/login-screen.tsx`) is a centred "Jot", one line from `COPY`
+(sign in / join link / share link), an error line when Better Auth returns `?error=`, and one
+primary "Continue with Google" button. It says nothing about Jot and does not offer the apps. The
+owner wants:
+
+- a Raycast-style command bar,
+- a way to get the app for the device (the Windows installer from GitHub Releases, or the PWA
+  install on phones and other browsers),
+- an explanation of the Windows SmartScreen warning, so nobody is scared off by it (the installer
+  is not code-signed: a certificate costs money),
+- the desktop app's default global hotkey changed to Alt+J.
+
+## Final design (owner, 2026-11-29)
+
+Mockups are in `mockup/` until 5.3 deletes them. The chosen one is `mockup/v2/b-command.html`
+(platform, state and theme switcher at the bottom right; `?platform=windows|mac|app|ios|android`).
+
+**Web and desktop.** One centred card (`bg-card`, border, soft shadow, max ~36rem) on the page
+background with a faint ink-blue glow at the top. Top to bottom:
+
+1. **Input line** (not a text field): the Jot logo, the `COPY` lead for the state ("Sign in to
+   open your notes." / "You've been invited to Jot." / "Sign in to open the shared note.") and a
+   blinking ink-blue caret (no blink with `prefers-reduced-motion`).
+2. **"Sign in"**: the error line when there is one, then **one row: the Google "G" and
+   "Continue with Google"**. No subtitle. A hint of the accent sets it apart, selected or not:
+   `primary` tint background (~20%), a `primary` inset outline, `primary` text, semibold.
+   **Focused on arrival**, so Enter signs in.
+3. **"Get the app"**, by platform (hidden inside the desktop app, `isDesktop()`):
+   - **Windows browser**: a row "Jot for Windows · opens over anything with Alt J", `.exe` on the
+     right. It opens the **install dialog** (below); it does not download straight away.
+   - **Other desktop browsers**: an information row, "Install · install icon in Chrome or Edge's
+     address bar" (the desktop app is Windows only).
+   - **iPhone (Safari)**: an information row, "Add to Home Screen · tap Share in Safari".
+   - **Android**: a row "Install Jot · full screen, offline" that shows the browser's install
+     prompt (`beforeinstallprompt`). Hidden when the prompt is not available.
+   - Nothing when Jot is already installed (`isInstalled()`).
+4. **"Jot"**: the three promises, **Instant** · typing never waits; **Everywhere** · Windows and
+   iPhone in a second; **Private** · invite only. Not clickable: shown as plain information
+   (below).
+5. **Footer** (muted, `bg-background`): "Offline-first notes" on the left; on the right
+   ↑ ↓ "move" and Enter "open".
+
+**Keyboard.** The rows that do something (Google, the Windows download, Android install) are a
+list: **Up / Down** move between them (wrapping), Home / End jump to the first / last, Enter runs
+the selected one, Tab still works. The selected row gets the muted background and the focus ring,
+and only it shows the Enter keycap. Information rows are never selected.
+
+**Install dialog (Windows).** Opens from the download row; on close, focus goes back to it.
+
+- Title "Install Jot on Windows"; lead "Windows will ask once whether you trust Jot. Here's what
+  to click."
+- Three numbered steps: open **Jot-setup.exe** from your downloads; Windows says it protected
+  your PC, choose **More info**; choose **Run anyway** (Jot installs and opens; Alt J anytime).
+- A small sketch of the warning in Jot's own colours (not a copy of Windows' screen), with dashed
+  outlines around **More info** and **Run anyway**.
+- "Why: Jot isn't signed with a paid certificate, so Windows doesn't know it yet. Jot is free and
+  its code is on GitHub."
+- **Cancel** (outline) and **Download** (primary, focused). Download starts
+  `https://github.com/0xdeathstalker/jot/releases/latest/download/Jot-setup.exe` and closes the
+  dialog.
+
+**Phone** (below 40rem, the app's `phone:` variant):
+
+- The logo, "Jot" and one muted line ("Quick notes on every device, a second later.") centred in
+  the top half.
+- The card becomes a bottom sheet: full width, top corners rounded, padded by
+  `env(safe-area-inset-bottom)`. The logo and caret leave the input line.
+- Sign in, then Get the app. The promises and the footer are hidden; rows are 48px; no keycaps.
+
+**Left out:** Privacy and Terms links, a subtitle under the Google button, the inviter's name or
+the shared note's title (not known before sign-in), Alt J in the footer (it is in the Windows row).
+
+**Promises look: plain information** (owner, 2026-11-29). Not a "disabled" look: a dimmed row
+(`opacity` ~55%) reads as "switched off" or "not for you", the opposite of a promise. They keep
+full-contrast text but plainly are not buttons: no row background or hover, icons without the
+bordered square and in `muted-foreground`, tighter rows (~0.3rem vertical padding), default
+cursor, never focusable or selected. (The mockup's `?points=dim` shows the rejected look.)
+
+## Phase 1: hotkey default
+
+- [ ] **1.1** `DEFAULT_HOTKEY` in `tauri/src/lib.rs` from `"control+alt+KeyJ"` to `"alt+KeyJ"`.
+      Only for people who never set one: a saved `hotkey.txt` keeps its own.
+- [ ] **1.2** Check Alt+J against the app's own shortcuts (`lib/platform.ts`, the action list in
+      `app.tsx`) and the editor's: a global hotkey takes Alt+J from every app while Jot runs.
+- [ ] **1.3** `README.md` (desktop section, "Press Ctrl+Alt+J") and `docs/plans/desktop-app.md`
+      (hotkey row and task 2.2) say Alt+J.
+- [ ] **1.4** `cargo check` in `tauri/`, then `pnpm desktop:dev`: Alt+J toggles the window with no
+      saved hotkey; a saved one still wins.
+
+## Phase 2: the card (web and desktop)
+
+- [ ] **2.1** Rebuild `login-screen.tsx` as the card. Keep `getSignInError`, `COPY` (leads only:
+      the button text is always "Continue with Google"), `signIn` and the join cookie as they are.
+- [ ] **2.2** Input line: the logo as inline SVG like `features/notes/welcome.tsx` (follows the
+      theme); reuse it, or move it to a shared component if a second copy appears. Caret: CSS
+      blink, off under `motion-reduce:`. Glow: one radial gradient on the page.
+- [ ] **2.3** "Sign in": the error (`role="alert"`, `text-destructive`) then the Google row as a
+      real `<button>` with `autoFocus` (a lint exception, as it is the page's main action), the
+      accent tint, and the Enter keycap (`Kbd size="sm"`, `components/ui/kbd.tsx`). The Google "G"
+      as inline SVG.
+- [ ] **2.4** "Jot" promises as plain information (see "Promises look"): plain `<div>`s, icons
+      (Hugeicons already in the app) unframed in `text-muted-foreground`, no hover; `aria-label`
+      on the section, rows not focusable.
+- [ ] **2.5** Footer with `shortcutKeys` keycaps (↑ ↓ move, Enter open).
+- [ ] **2.6** Up / Down / Home / End between the action rows, wrapping, Enter runs (a small
+      `onKeyDown` on the card; skips hidden rows). Selected = focus: muted background, focus ring,
+      Enter keycap only there.
+- [ ] **2.7** Both themes: the Google tint, outline and text pass contrast (AA) on `--card`.
+
+## Phase 3: get the app
+
+- [ ] **3.1** Platform checks in `lib/platform.ts` next to `isIosBrowser`: `isWindows()` (user
+      agent, desktop only) and an Android check. No `@tauri-apps/*` here: `isDesktop()` is enough
+      to hide the section in the app.
+- [ ] **3.2** Rows per platform as in the design; nothing when `isInstalled()`.
+- [ ] **3.3** Android: keep the `beforeinstallprompt` event (`preventDefault`, store it) and show
+      the row only while it is available; the row calls `prompt()`. A hook in `app/src/hooks/`
+      if it is more than a few lines.
+- [ ] **3.4** Install dialog with `components/ui/dialog.tsx`: steps, sketch, why line, Cancel and
+      Download. Download navigates to the `releases/latest/download/Jot-setup.exe` URL (a plain
+      link, no `fetch`), then closes. Focus returns to the row.
+
+## Phase 4: phone
+
+- [ ] **4.1** `phone:` classes (CSS variant, as in the welcome view), not `useLayout`: top brand
+      block, bottom sheet, 48px rows, keycaps, caret, promises and footer hidden.
+- [ ] **4.2** Safe areas: top block clears the status bar, sheet padded by
+      `env(safe-area-inset-bottom)`.
+- [ ] **4.3** iPhone SE (375×667): the sheet fits with the error showing.
+
+## Phase 5: check
+
+- [ ] **5.1** `pnpm check` passes.
+- [ ] **5.2** `pnpm dev`, signed out: each state (`/`, `/join/<token>`, `/share/<id>`) shows the
+      right lead; Enter on arrival starts Google sign-in; Down then Enter opens the install dialog
+      (Windows); Up / Down wrap; Tab still works; both themes.
+- [ ] **5.3** Errors: a refused account, an expired join link, a share link without an account,
+      each shows its message above the Google row.
+- [ ] **5.4** Install dialog: Download fetches the latest `Jot-setup.exe`; installing on a clean
+      Windows shows the warning as described (More info, Run anyway).
+- [ ] **5.5** `pnpm preview:worker` (`http://localhost:8787`): Google round trip works, a join link
+      still admits a new person (the cookie path is unchanged).
+- [ ] **5.6** Phones via `pnpm dev:tunnel`: iPhone shows Add to Home Screen, Android shows Install
+      (and it works), installed PWAs show neither; nothing clipped; both themes.
+- [ ] **5.7** `pnpm desktop:dev`: no "Get the app" section; the card fits the 380×320 window
+      (scrolls, never clips).
+
+## Phase 6: docs and clean-up
+
+- [ ] **6.1** `docs/project-context.md`: §12 rows "Login screen: Decided" (command bar, get the
+      app, install dialog) and "Desktop hotkey default: Decided" (Alt+J, was Ctrl+Alt+J).
+- [ ] **6.2** This plan: tick, set status to done.
+- [ ] **6.3** Delete `mockup/` entirely (`index.html`, `shared.css`, `shared.js`, `01`–`05`,
+      `03-command-bar-mobile.html`, and `v2/`). The chosen design is recorded above; it stays in
+      git history only if the folder was committed first. Before the PR.

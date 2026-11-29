@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jot v2 · E. Quiet header</title>
+    <link rel="stylesheet" href="../shared.css" />
+    <style>
+      /* The calmest: sign-in alone in the middle, the app offer in a thin top bar (like most app
+         sites put "Download"). A note at the bottom explains the Windows app. */
+      body {
+        display: flex;
+        flex-direction: column;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        height: 3.5rem;
+        padding: 0 clamp(16px, 4vw, 32px);
+        border-bottom: 1px solid var(--border);
+      }
+      .topbar .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 650;
+      }
+      .topbar .mark {
+        width: 1.5rem;
+        height: 1.5rem;
+      }
+      .topbar .btn {
+        height: 2.125rem;
+        padding: 0 0.75rem;
+        font-size: 0.875rem;
+      }
+      .topbar .hint {
+        font-size: 0.8125rem;
+        color: var(--muted-foreground);
+      }
+      main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        padding: 48px 16px;
+        text-align: center;
+      }
+      main .mark {
+        width: 4rem;
+        height: 4rem;
+      }
+      h1 {
+        margin: 0;
+        font-size: 2.25rem;
+        line-height: 1;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      main p {
+        margin: 0;
+        max-width: 22rem;
+      }
+      main .btn {
+        min-width: 16rem;
+        margin-top: 0.5rem;
+      }
+      .note {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        padding: 0.9rem 16px calc(0.9rem + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--border);
+        background: var(--card);
+        font-size: 0.8125rem;
+        color: var(--muted-foreground);
+        text-align: center;
+      }
+      @media (width < 40rem) {
+        main {
+          justify-content: flex-start;
+          padding-top: 18vh;
+        }
+        /* The button moves to the bottom, in thumb reach. */
+        main .btn {
+          position: fixed;
+          left: 16px;
+          right: 16px;
+          bottom: calc(16px + env(safe-area-inset-bottom));
+          min-width: 0;
+          height: 3rem;
+        }
+        main .error {
+          position: fixed;
+          left: 16px;
+          right: 16px;
+          bottom: calc(80px + env(safe-area-inset-bottom));
+        }
+        .note {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <span class="brand"><span class="mark" data-mark></span>Jot</span>
+      <a
+        class="btn btn-outline"
+        data-platform="windows"
+        href="https://github.com/0xdeathstalker/jot/releases/latest/download/Jot-setup.exe"
+        ><span data-icon="download"></span>Download for Windows</a
+      >
+      <span class="hint" data-platform="ios"
+        ><span data-icon="share" style="width: 1rem; height: 1rem; vertical-align: -0.2em"></span>
+        Add to Home Screen</span
+      >
+      <button class="btn btn-outline" data-platform="android">
+        <span data-icon="install"></span>Install
+      </button>
+    </header>
+
+    <main>
+      <span class="mark" data-mark></span>
+      <h1>Jot</h1>
+      <p class="muted" data-lead></p>
+      <p class="error" role="alert" data-error hidden></p>
+      <button class="btn btn-primary" autofocus>
+        <span class="g" data-g></span>Continue with Google
+      </button>
+    </main>
+
+    <div class="note" data-platform="windows">
+      <span data-icon="monitor" style="color: var(--primary)"></span>
+      Jot for Windows: a small window that opens over anything with <kbd>Alt</kbd><kbd>J</kbd>
+    </div>
+    <div class="note" data-platform="mac">
+      Install Jot from the address bar in Chrome or Edge. The desktop app is Windows only.
+    </div>
+    <script src="../shared.js"></script>
+  </body>
+</html>

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jot · Sign-in mockups</title>
+    <link rel="stylesheet" href="./shared.css" />
+    <style>
+      body {
+        max-width: 72rem;
+        margin: 0 auto;
+        padding: 32px 16px 80px;
+      }
+      h1 {
+        margin: 0 0 0.25rem;
+        font-size: 1.5rem;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+        gap: 1.25rem;
+        margin-top: 1.5rem;
+      }
+      .card {
+        display: block;
+        color: inherit;
+        text-decoration: none;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--card);
+        overflow: hidden;
+      }
+      .card:hover {
+        border-color: var(--primary);
+      }
+      .frame {
+        position: relative;
+        aspect-ratio: 16 / 10;
+        overflow: hidden;
+        border-bottom: 1px solid var(--border);
+        background: var(--background);
+      }
+      /* Live thumbnail: the page at 1280×800, scaled down. */
+      .frame iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1280px;
+        height: 800px;
+        border: 0;
+        transform-origin: 0 0;
+        transform: scale(var(--s, 0.25));
+        pointer-events: none;
+      }
+      .meta {
+        padding: 0.75rem 1rem 1rem;
+      }
+      .meta b {
+        display: block;
+      }
+      .meta span {
+        font-size: 0.875rem;
+        color: var(--muted-foreground);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Sign in with Google: mockups</h1>
+    <p class="muted" style="margin: 0">
+      Five directions in the current palette (cream / ink blue, Figtree, 0.2rem radius). Each page
+      has a switcher (bottom right) for sign in / join / share, the error, and light / dark.
+    </p>
+    <div class="grid">
+      <a class="card" href="./01-notebook.html">
+        <div class="frame">
+          <iframe src="./01-notebook.html" loading="lazy" tabindex="-1"></iframe>
+        </div>
+        <div class="meta">
+          <b>1. Notebook page</b
+          ><span>Ruled paper; the sign-in is the last unticked box on the first page.</span>
+        </div>
+      </a>
+      <a class="card" href="./02-two-devices.html">
+        <div class="frame">
+          <iframe src="./02-two-devices.html" loading="lazy" tabindex="-1"></iframe>
+        </div>
+        <div class="meta">
+          <b>2. Two devices</b
+          ><span>Split screen showing the promise: a laptop edit already on the phone.</span>
+        </div>
+      </a>
+      <a class="card" href="./03-command-bar.html">
+        <div class="frame">
+          <iframe src="./03-command-bar.html" loading="lazy" tabindex="-1"></iframe>
+        </div>
+        <div class="meta">
+          <b>3. Command bar</b
+          ><span>Raycast-like launcher. Enter signs in; promises are list items.</span>
+        </div>
+      </a>
+      <a class="card" href="./03-command-bar-mobile.html">
+        <div class="frame">
+          <iframe src="./03-command-bar-mobile.html?bare" loading="lazy" tabindex="-1"></iframe>
+        </div>
+        <div class="meta">
+          <b>3b. Command bar on phones</b
+          ><span>Chosen direction in iPhone frames: bottom sheet, every state, both modes.</span>
+        </div>
+      </a>
+      <a class="card" href="./04-letter.html">
+        <div class="frame">
+          <iframe src="./04-letter.html" loading="lazy" tabindex="-1"></iframe>
+        </div>
+        <div class="meta">
+          <b>4. Letter</b
+          ><span
+            >Invite as a short personal letter with a Jot stamp. Strongest for join links.</span
+          >
+        </div>
+      </a>
+      <a class="card" href="./05-manifesto.html">
+        <div class="frame">
+          <iframe src="./05-manifesto.html" loading="lazy" tabindex="-1"></iframe>
+        </div>
+        <div class="meta">
+          <b>5. Manifesto</b
+          ><span>Big type with footnoted promises. “No Saving… spinner. Ever.”</span>
+        </div>
+      </a>
+    </div>
+    <script>
+      // Fit each 1280px-wide thumbnail to its card.
+      const fit = () =>
+        document
+          .querySelectorAll(".frame")
+          .forEach((f) => f.style.setProperty("--s", f.clientWidth / 1280))
+      addEventListener("resize", fit)
+      fit()
+    </script>
+    <script src="./shared.js"></script>
+  </body>
+</html>

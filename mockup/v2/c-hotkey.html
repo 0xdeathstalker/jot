@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jot v2 · C. Hotkey hero</title>
+    <link rel="stylesheet" href="../shared.css" />
+    <style>
+      /* Show, don't list: the small Jot window floating over some other work, with the Alt J
+         keycaps that bring it up. Phones show a Home Screen with the Jot icon instead. */
+      body {
+        display: grid;
+        grid-template-columns: minmax(0, 26rem) minmax(0, 36rem);
+        align-items: center;
+        justify-content: center;
+        gap: clamp(2rem, 6vw, 5rem);
+        padding: 48px 32px 80px;
+      }
+      .copy {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 650;
+      }
+      .brand .mark {
+        width: 1.75rem;
+        height: 1.75rem;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(2rem, 4vw, 3rem);
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+        font-weight: 700;
+      }
+      h1 .soft {
+        color: var(--muted-foreground);
+        font-weight: 500;
+      }
+      .copy p {
+        margin: 0;
+      }
+      .actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        max-width: 20rem;
+      }
+      .actions .btn {
+        width: 100%;
+      }
+      .fine {
+        font-size: 0.75rem;
+        color: var(--muted-foreground);
+      }
+
+      /* Desktop scene. */
+      .scene {
+        position: relative;
+        aspect-ratio: 4 / 3;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: linear-gradient(
+          160deg,
+          color-mix(in oklab, var(--primary), transparent 80%),
+          color-mix(in oklab, var(--muted), transparent 0%)
+        );
+        overflow: hidden;
+      }
+      /* Some other app, behind: a blurred document. */
+      .other {
+        position: absolute;
+        inset: 8% 10% 16% 8%;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 2.2rem 1.5rem;
+        filter: blur(1.5px);
+        opacity: 0.75;
+      }
+      .other i {
+        display: block;
+        height: 0.55rem;
+        margin-bottom: 0.7rem;
+        border-radius: 3px;
+        background: var(--muted);
+      }
+      /* The Jot window, 380x320 at about half size. */
+      .jot {
+        position: absolute;
+        right: 9%;
+        top: 18%;
+        width: 46%;
+        aspect-ratio: 380 / 320;
+        background: var(--background);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        box-shadow: 0 24px 50px -20px rgb(0 0 0 / 0.5);
+        padding: 0.6rem 0.8rem;
+        font-size: 0.6875rem;
+        line-height: 1.5;
+      }
+      .jot .bar {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        margin-bottom: 0.5rem;
+        color: var(--muted-foreground);
+        font-size: 0.625rem;
+      }
+      .jot .bar .mark {
+        width: 0.8rem;
+        height: 0.8rem;
+      }
+      .jot b {
+        display: block;
+        font-size: 0.8125rem;
+        margin-bottom: 0.2rem;
+      }
+      .jot .caret {
+        display: inline-block;
+        width: 1.5px;
+        height: 1em;
+        vertical-align: -0.15em;
+        background: var(--primary);
+        animation: blink 1.1s steps(1) infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+      .keys {
+        position: absolute;
+        left: 10%;
+        bottom: 9%;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1.25rem;
+        color: var(--muted-foreground);
+      }
+      .key {
+        display: grid;
+        place-items: center;
+        min-width: 3.25rem;
+        height: 3.25rem;
+        padding: 0 0.8rem;
+        border: 1px solid var(--border);
+        border-bottom-width: 4px;
+        border-radius: 6px;
+        background: var(--card);
+        color: var(--foreground);
+        font-weight: 600;
+        font-size: 1.125rem;
+        box-shadow: 0 10px 20px -12px rgb(0 0 0 / 0.4);
+      }
+      .key.j {
+        color: var(--primary);
+        border-color: color-mix(in oklab, var(--primary), transparent 50%);
+      }
+
+      /* Phone scene: a Home Screen with the Jot icon. */
+      .home {
+        display: none;
+      }
+
+      @media (width < 52rem) {
+        body {
+          grid-template-columns: minmax(0, 1fr);
+          padding: 32px 16px 80px;
+        }
+        .copy,
+        .scene,
+        .home {
+          width: 100%;
+          max-width: 30rem;
+          justify-self: center;
+        }
+        .scene {
+          order: -1;
+        }
+      }
+      @media (width < 40rem) {
+        body {
+          gap: 1.75rem;
+          align-content: center;
+          padding-bottom: calc(24px + env(safe-area-inset-bottom));
+        }
+        .scene {
+          display: none;
+        }
+        .home {
+          order: -1;
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 1rem 1.25rem;
+          padding: 1.5rem 1.5rem 1.25rem;
+          border-radius: 14px;
+          border: 1px solid var(--border);
+          background: linear-gradient(
+            160deg,
+            color-mix(in oklab, var(--primary), transparent 78%),
+            var(--muted)
+          );
+        }
+        .home i {
+          aspect-ratio: 1;
+          border-radius: 22%;
+          background: color-mix(in oklab, var(--card), transparent 40%);
+        }
+        .home .app {
+          position: relative;
+          display: grid;
+          gap: 0.3rem;
+          justify-items: center;
+          font-size: 0.6875rem;
+        }
+        .home .app .mark {
+          width: 100%;
+          height: auto;
+          aspect-ratio: 1;
+          filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.3));
+        }
+        .actions {
+          max-width: none;
+        }
+        .actions .btn {
+          height: 3rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section class="copy">
+      <div class="brand"><span class="mark" data-mark></span>Jot</div>
+      <h1 data-platform="windows app">
+        <span>Alt J.</span><br /><span class="soft">Your notes, over anything.</span>
+      </h1>
+      <h1 data-platform="mac ios android">
+        <span>Write it down.</span><br /><span class="soft">It's on your other devices.</span>
+      </h1>
+      <p class="muted" data-lead></p>
+      <div class="actions">
+        <p class="error" role="alert" data-error hidden style="margin: 0"></p>
+        <button class="btn btn-primary" autofocus>
+          <span class="g" data-g></span>Continue with Google
+        </button>
+        <a
+          class="btn btn-outline"
+          data-platform="windows"
+          href="https://github.com/0xdeathstalker/jot/releases/latest/download/Jot-setup.exe"
+          ><span data-icon="download"></span>Download for Windows</a
+        >
+        <button class="btn btn-outline" data-platform="android">
+          <span data-icon="install"></span>Install Jot
+        </button>
+        <p class="fine" data-platform="windows" style="margin: 0">
+          Free. Sign in once in the app too. Windows may warn: More info, then Run anyway.
+        </p>
+        <p class="fine" data-platform="ios" style="margin: 0">
+          Put it on your Home Screen: tap <b>Share</b>, then <b>Add to Home Screen</b>.
+        </p>
+        <p class="fine" data-platform="mac" style="margin: 0">
+          The desktop app is Windows only. Here, install from the address bar in Chrome or Edge.
+        </p>
+      </div>
+    </section>
+
+    <div class="scene" aria-hidden="true">
+      <div class="other">
+        <i style="width: 40%"></i><i></i><i></i><i style="width: 80%"></i><i></i
+        ><i style="width: 60%"></i>
+      </div>
+      <div class="jot">
+        <div class="bar"><span class="mark" data-mark></span>Jot</div>
+        <b>Call with Priya</b>
+        Move launch to Thursday<br />
+        Ask about the budget<span class="caret"></span>
+      </div>
+      <div class="keys"><span class="key">Alt</span>+<span class="key j">J</span></div>
+    </div>
+
+    <div class="home" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i>
+      <span class="app"><span class="mark" data-mark></span>Jot</span><i></i>
+    </div>
+    <script src="../shared.js"></script>
+  </body>
+</html>

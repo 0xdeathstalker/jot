@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jot · v2 on phones</title>
+    <link rel="stylesheet" href="../shared.css" />
+    <style>
+      /* Each frame loads the real design page at a phone viewport. */
+      body {
+        padding: 32px 16px 80px;
+      }
+      h1 {
+        margin: 0 0 0.25rem;
+        font-size: 1.5rem;
+      }
+      h2 {
+        margin: 2.5rem 0 1rem;
+        font-size: 1.125rem;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+      }
+      figure {
+        margin: 0;
+      }
+      figcaption {
+        margin-top: 0.6rem;
+        font-size: 0.8125rem;
+        color: var(--muted-foreground);
+      }
+      .device {
+        --w: 390px;
+        --h: 844px;
+        --s: 0.55;
+        --bar: 50px; /* status bar, kept clear like a real phone */
+        position: relative;
+        width: calc(var(--w) * var(--s) + 18px);
+        height: calc(var(--h) * var(--s) + 18px);
+        padding: 9px;
+        border-radius: 38px;
+        background: #111;
+        box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.5);
+      }
+      .device.android {
+        --w: 412px;
+        --h: 892px;
+        --bar: 32px;
+        border-radius: 26px;
+      }
+      .device.se {
+        --w: 375px;
+        --h: 667px;
+        --bar: 20px;
+        border-radius: 26px;
+      }
+      .screen {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        border-radius: 29px;
+        background: var(--background);
+      }
+      /* Status-bar strip in the frame's own page colour. */
+      .screen.l {
+        background: #f3eee3;
+      }
+      .screen.d {
+        background: #1e1e1c;
+      }
+      .android .screen,
+      .se .screen {
+        border-radius: 18px;
+      }
+      .screen iframe {
+        width: var(--w);
+        display: block;
+        height: calc(var(--h) - var(--bar));
+        margin-top: calc(var(--bar) * var(--s));
+        border: 0;
+        transform: scale(var(--s));
+        transform-origin: 0 0;
+      }
+      .device:not(.android, .se)::after {
+        content: "";
+        position: absolute;
+        top: 17px;
+        left: 50%;
+        width: 62px;
+        height: 18px;
+        transform: translateX(-50%);
+        border-radius: 10px;
+        background: #000;
+      }
+      .device.android::after {
+        content: "";
+        position: absolute;
+        top: 16px;
+        left: 50%;
+        width: 10px;
+        height: 10px;
+        transform: translateX(-50%);
+        border-radius: 50%;
+        background: #000;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>v2 on phones</h1>
+    <p class="muted" style="margin: 0">
+      Per design: iPhone (Add to Home Screen), Android in dark (Install), an invite with an error,
+      and the small iPhone SE. <a href="./index.html">Desktop thumbnails</a>.
+    </p>
+    <div id="rows"></div>
+    <script>
+      const DESIGNS = [
+        ["a-choice", "A. Two ways in"],
+        ["b-command", "B. Command bar + get the app"],
+        ["c-hotkey", "C. Hotkey hero"],
+        ["d-steps", "D. Three steps"],
+        ["e-header", "E. Quiet header"],
+      ]
+      const FRAMES = [
+        ["", "platform=ios&theme=light", "iPhone, light"],
+        ["android", "platform=android&theme=dark", "Android, dark"],
+        ["", "platform=ios&theme=light&kind=join&error=1", "Invite + error"],
+        ["se", "platform=ios&theme=dark", "iPhone SE, dark"],
+      ]
+      document.getElementById("rows").innerHTML = DESIGNS.map(
+        ([file, name]) => `
+        <h2><a href="./${file}.html">${name}</a></h2>
+        <div class="row">${FRAMES.map(
+          ([cls, q, cap]) => `
+          <figure>
+            <div class="device ${cls}"><div class="screen ${q.includes("dark") ? "d" : "l"}"><iframe src="./${file}.html?bare&${q}" loading="lazy"></iframe></div></div>
+            <figcaption>${cap}</figcaption>
+          </figure>`,
+        ).join("")}</div>`,
+      ).join("")
+    </script>
+    <script src="../shared.js"></script>
+  </body>
+</html>
