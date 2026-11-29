@@ -58,7 +58,7 @@ How it works today:
    - Ignores a repeat within 24 hours, and an email that is already approved.
    - Sends one email per new request.
 4. **Email to the owner.**
-   - Cloudflare Email Routing `send_email` binding in `wrangler.jsonc`, restricted to the owner's
+   - Cloudflare Email Routing `send_email` binding in `wrangler.jsonc`, sending to `OWNER_EMAIL`, the owner's
      verified address. It is free and can only send to verified addresses, so only the owner is
      ever emailed.
    - A plain-text message: name, email, and the link `https://jot.deathstalker.dev/access/<id>`.
@@ -66,7 +66,7 @@ How it works today:
 5. **Approve page** (`/access/<id>`, an app route; keep it out of `navigateFallbackDenylist`).
    - Shows the request and an **Approve** button, which sends
      `POST /api/access-requests/<id>/approve`.
-   - The Worker requires a session whose email is `OWNER_EMAIL` (new var). Anyone else gets "Only
+   - The Worker requires a session whose email is `OWNER_EMAIL` (new secret). Anyone else gets "Only
      the owner can approve requests."
    - Approving is a POST, so mail scanners that open links cannot approve anyone.
 6. **Approved means original user.**
@@ -79,16 +79,18 @@ How it works today:
 ## Phase 0: prerequisite (owner, Google Cloud Console)
 
 - [x] **0.1** Google consent screen in production (already done; Audience shows "In production").
-- [ ] **0.2** Cloudflare dashboard: enable Email Routing on `deathstalker.dev` and verify the owner's
-      destination address.
+- [x] **0.2** Email Routing enabled on `deathstalker.dev`; the owner's destination address is
+      verified (2026-11-30).
 
 ## Phase 1: data and original-user check
 
 - [ ] **1.1** `worker/migrations/0004_access_requests.sql`: the table, unique on email.
 - [ ] **1.2** `isOriginalUser(env, email)` in `worker/src/auth/allowlist.ts`. Replace
       `isEmailAllowed` in `auth.ts`, `invites.ts` (`joinStatus`, `isActiveUser`) and `join.ts`.
-- [ ] **1.3** `OWNER_EMAIL` var and the `send_email` binding in `wrangler.jsonc`, then
-      `pnpm cf-typegen`.
+- [ ] **1.3** `send_email` binding in `wrangler.jsonc` with no destination named (Cloudflare
+      only delivers to verified addresses), then `pnpm cf-typegen`. `OWNER_EMAIL` is a secret, like
+      `ALLOWED_EMAILS` (`.dev.vars`, `wrangler secret put`), typed in `worker/src/secrets.d.ts`:
+      the owner's address stays out of git.
 
 ## Phase 2: request
 
