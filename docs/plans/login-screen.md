@@ -1,6 +1,6 @@
 # Plan: Command-bar login screen
 
-Status (2026-11-29): **in progress**. Phases 1 and 2 done; phase 3 (get the app) next.
+Status (2026-11-29): **in progress**. Phases 1 to 3 done; phase 4 (phone) next.
 Source: owner request, 2026-11-29. Two rounds of mockups; "B. Command bar + get the app" chosen,
 with the install dialog for the Windows warning.
 
@@ -137,16 +137,34 @@ in dark mode a stronger tint drops its text to about 3.9:1. Contrast at rest: ab
 
 ## Phase 3: get the app
 
-- [ ] **3.1** Platform checks in `lib/platform.ts` next to `isIosBrowser`: `isWindows()` (user
+- [x] **3.1** Platform checks in `lib/platform.ts` next to `isIosBrowser`: `isWindows()` (user
       agent, desktop only) and an Android check. No `@tauri-apps/*` here: `isDesktop()` is enough
       to hide the section in the app.
-- [ ] **3.2** Rows per platform as in the design; nothing when `isInstalled()`.
-- [ ] **3.3** Android: keep the `beforeinstallprompt` event (`preventDefault`, store it) and show
+- [x] **3.2** Rows per platform as in the design; nothing when `isInstalled()`.
+- [x] **3.3** Android: keep the `beforeinstallprompt` event (`preventDefault`, store it) and show
       the row only while it is available; the row calls `prompt()`. A hook in `app/src/hooks/`
       if it is more than a few lines.
-- [ ] **3.4** Install dialog with `components/ui/dialog.tsx`: steps, sketch, why line, Cancel and
+- [x] **3.4** Install dialog with `components/ui/dialog.tsx`: steps, sketch, why line, Cancel and
       Download. Download navigates to the `releases/latest/download/Jot-setup.exe` URL (a plain
       link, no `fetch`), then closes. Focus returns to the row.
+
+Done as (2026-11-29): `isWindows()` and `isAndroid()` in `lib/platform.ts` (user agent).
+`hooks/use-install-prompt.ts` keeps the `beforeinstallprompt` event from module load (it can fire
+before the screen mounts; `app.tsx` imports the login screen up front) and clears it on
+`appinstalled`; its `preventDefault` also drops Chrome's own mini-infobar on Android, everywhere
+in the app (the browser menu still installs). `GetTheApp` in `login-screen.tsx` picks one row:
+nothing in the desktop app or an installed app; iPhone, Add to Home Screen; Windows, the dialog
+row; any browser with a prompt, "Install Jot" (Android: "full screen, offline", desktop: "its
+own window, offline", a small addition: Chrome or Edge on a Mac or Linux gets the button rather
+than the hint); other desktop browsers, the hint row; Android without a prompt, nothing. The
+dialog is `auth/install-dialog.tsx` (`InstallDialogContent`, opened by a `DialogTrigger` row, so
+Base UI returns focus to it); Download is a `DialogClose` that calls `location.assign` on the
+installer URL (sent as an attachment, so the page stays) and gets `initialFocus`. The
+page-wide arrow keys ignore key presses while focus is outside the card (the open dialog).
+Checked in headless Edge over the DevTools protocol: Down then Enter opens the dialog with
+Download focused, arrows stay in it, Escape returns focus to the row; an iPhone user agent shows
+Add to Home Screen, a Mac one the hint row, an Android one (no prompt there) nothing. The real
+Android prompt is left for 5.6.
 
 ## Phase 4: phone
 

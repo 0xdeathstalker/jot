@@ -1,11 +1,22 @@
-import { FlashIcon, LaptopPhoneSyncIcon, Shield01Icon } from "@hugeicons/core-free-icons"
+import {
+  Download04Icon,
+  FlashIcon,
+  LaptopPhoneSyncIcon,
+  Shield01Icon,
+  SmartPhone01Icon,
+  SquareArrowUp01Icon,
+} from "@hugeicons/core-free-icons"
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react"
 import * as React from "react"
 
 import { authClient } from "@/auth/client"
+import { InstallDialogContent } from "@/auth/install-dialog"
 import { Logo } from "@/components/logo"
+import { Dialog, DialogTrigger } from "@/components/ui/dialog"
 import { Kbd } from "@/components/ui/kbd"
 import { type InviteLink, setJoinCookie } from "@/features/sharing/invite-link"
+import { useInstallPrompt } from "@/hooks/use-install-prompt"
+import { isAndroid, isDesktop, isInstalled, isIosBrowser, isWindows } from "@/lib/platform"
 
 // Better Auth sends the browser back to the app with ?error=<code> when a sign-in is refused,
 // e.g. the Google account is not on ALLOWED_EMAILS and has no valid join link.
@@ -32,7 +43,11 @@ const PROMISES: { icon: IconSvgElement; label: string; detail: string }[] = [
   { icon: Shield01Icon, label: "Private", detail: "invite only" },
 ]
 
-// A Raycast-style command bar (docs/plans/login-screen.md): sign in first, then what Jot is.
+// A selectable row (`data-action`): the muted background and the ring when selected.
+const ACTION_ROW =
+  "group flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-[15px] outline-none hover:bg-muted focus-visible:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+
+// A Raycast-style command bar (docs/plans/login-screen.md): sign in, get the app, what Jot is.
 // The rows that do something carry `data-action`.
 export function LoginScreen({ invite = null }: { invite?: InviteLink | null }) {
   const error = getSignInError(invite)
@@ -93,9 +108,13 @@ export function LoginScreen({ invite = null }: { invite?: InviteLink | null }) {
               <GoogleIcon />
             </span>
             Continue with Google
-            <EnterKey />
+            <span className="ml-auto">
+              <EnterKey />
+            </span>
           </button>
         </section>
+
+        <GetTheApp />
 
         {/* Facts, not buttons: full-contrast text, no row box or hover, never selected. */}
         <section aria-labelledby="about-label" className="p-2">
@@ -129,6 +148,85 @@ export function LoginScreen({ invite = null }: { invite?: InviteLink | null }) {
   )
 }
 
+// The app for this device: the Windows installer (after the install dialog), the browser's install
+// prompt where it offers one, or how to install Jot by hand (iPhone, other desktop browsers).
+// Nothing inside the desktop app or an installed app, nor on Android without a prompt.
+function GetTheApp() {
+  const install = useInstallPrompt()
+
+  let row: React.ReactNode = null
+  if (isDesktop() || isInstalled()) row = null
+  else if (isIosBrowser()) {
+    row = (
+      <div className="flex items-center gap-3 px-2.5 py-2 text-[15px]">
+        <RowIcon icon={SquareArrowUp01Icon} />
+        <span>
+          Add to Home Screen <Detail>· tap Share in Safari</Detail>
+        </span>
+      </div>
+    )
+  } else if (isWindows()) {
+    row = (
+      <Dialog>
+        <DialogTrigger data-action className={ACTION_ROW}>
+          <RowIcon icon={Download04Icon} />
+          <span>
+            Jot for Windows <Detail>· opens over anything with Alt J</Detail>
+          </span>
+          <span className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
+            .exe
+            <EnterKey />
+          </span>
+        </DialogTrigger>
+        <InstallDialogContent />
+      </Dialog>
+    )
+  } else if (install) {
+    row = (
+      <button type="button" data-action onClick={install} className={ACTION_ROW}>
+        <RowIcon icon={SmartPhone01Icon} />
+        <span>
+          Install Jot{" "}
+          <Detail>{isAndroid() ? "· full screen, offline" : "· its own window, offline"}</Detail>
+        </span>
+        <span className="ml-auto">
+          <EnterKey />
+        </span>
+      </button>
+    )
+  } else if (!isAndroid()) {
+    // Other desktop browsers (the desktop app is Windows only) when no install prompt came.
+    row = (
+      <div className="flex items-center gap-3 px-2.5 py-2 text-[15px]">
+        <RowIcon icon={SmartPhone01Icon} />
+        <span>
+          Install <Detail>· install icon in Chrome or Edge's address bar</Detail>
+        </span>
+      </div>
+    )
+  }
+  if (!row) return null
+
+  return (
+    <section aria-labelledby="app-label" className="p-2">
+      <SectionLabel id="app-label">Get the app</SectionLabel>
+      {row}
+    </section>
+  )
+}
+
+function RowIcon({ icon }: { icon: IconSvgElement }) {
+  return (
+    <span className="grid size-7 shrink-0 place-items-center rounded-md border bg-background text-primary">
+      <HugeiconsIcon icon={icon} className="size-4" />
+    </span>
+  )
+}
+
+function Detail({ children }: { children: React.ReactNode }) {
+  return <span className="text-[13px] text-muted-foreground">{children}</span>
+}
+
 function SectionLabel({ id, children }: { id: string; children: React.ReactNode }) {
   return (
     <h2 id={id} className="px-2.5 pt-1.5 pb-1 text-xs font-semibold text-muted-foreground">
@@ -140,7 +238,7 @@ function SectionLabel({ id, children }: { id: string; children: React.ReactNode 
 // Shown only on the selected row: Enter runs that one.
 function EnterKey() {
   return (
-    <Kbd size="sm" className="invisible ml-auto group-focus-visible:visible">
+    <Kbd size="sm" className="invisible group-focus-visible:visible">
       Enter
     </Kbd>
   )
@@ -150,6 +248,9 @@ function EnterKey() {
 function moveBetweenActions(event: KeyboardEvent, card: HTMLElement) {
   const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
   if (step === undefined && event.key !== "Home" && event.key !== "End") return
+  // Focus elsewhere (the install dialog is open): leave its keys alone.
+  const focused = document.activeElement
+  if (focused && focused !== document.body && !card.contains(focused)) return
   const rows = [...card.querySelectorAll<HTMLElement>("[data-action]")].filter(
     (row) => row.offsetParent !== null,
   )
