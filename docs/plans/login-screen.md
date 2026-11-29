@@ -1,7 +1,6 @@
 # Plan: Command-bar login screen
 
-Status (2026-11-29): **in progress**. Design approved; phase 1 done in code, its desktop check
-(1.4) waits on the owner.
+Status (2026-11-29): **in progress**. Phases 1 and 2 done; phase 3 (get the app) next.
 Source: owner request, 2026-11-29. Two rounds of mockups; "B. Command bar + get the app" chosen,
 with the install dialog for the Windows warning.
 
@@ -93,34 +92,48 @@ cursor, never focusable or selected. (The mockup's `?points=dim` shows the rejec
       `app.tsx`) and the editor's: a global hotkey takes Alt+J from every app while Jot runs.
 - [x] **1.3** `README.md` (desktop section, "Press Ctrl+Alt+J") and `docs/plans/desktop-app.md`
       (hotkey row and task 2.2) say Alt+J.
-- [ ] **1.4** `cargo check` in `tauri/`, then `pnpm desktop:dev`: Alt+J toggles the window with no
+- [x] **1.4** `cargo check` in `tauri/`, then `pnpm desktop:dev`: Alt+J toggles the window with no
       saved hotkey; a saved one still wins.
 
 Done as (2026-11-29): 1.2 found no Alt+J in the app's actions, the toolbar, the link box or
 TipTap's keymaps (the app's Alt shortcuts all add Ctrl/⌘). The default is parsed with
 `.expect("valid default")` at start, so a bad string would crash the shell; `alt+KeyJ` is the
 same format the hotkey dialog saves (the owner's own `hotkey.txt` already holds it and loads).
-`cargo check` passes. Left for 1.4: the `pnpm desktop:dev` run.
+`cargo check` passes; the owner checked `pnpm desktop:dev` with no saved hotkey (installed
+app quit first: one instance only, and it shares `hotkey.txt`).
 
 ## Phase 2: the card (web and desktop)
 
-- [ ] **2.1** Rebuild `login-screen.tsx` as the card. Keep `getSignInError`, `COPY` (leads only:
+- [x] **2.1** Rebuild `login-screen.tsx` as the card. Keep `getSignInError`, `COPY` (leads only:
       the button text is always "Continue with Google"), `signIn` and the join cookie as they are.
-- [ ] **2.2** Input line: the logo as inline SVG like `features/notes/welcome.tsx` (follows the
+- [x] **2.2** Input line: the logo as inline SVG like `features/notes/welcome.tsx` (follows the
       theme); reuse it, or move it to a shared component if a second copy appears. Caret: CSS
       blink, off under `motion-reduce:`. Glow: one radial gradient on the page.
-- [ ] **2.3** "Sign in": the error (`role="alert"`, `text-destructive`) then the Google row as a
+- [x] **2.3** "Sign in": the error (`role="alert"`, `text-destructive`) then the Google row as a
       real `<button>` with `autoFocus` (a lint exception, as it is the page's main action), the
       accent tint, and the Enter keycap (`Kbd size="sm"`, `components/ui/kbd.tsx`). The Google "G"
       as inline SVG.
-- [ ] **2.4** "Jot" promises as plain information (see "Promises look"): plain `<div>`s, icons
+- [x] **2.4** "Jot" promises as plain information (see "Promises look"): plain `<div>`s, icons
       (Hugeicons already in the app) unframed in `text-muted-foreground`, no hover; `aria-label`
       on the section, rows not focusable.
-- [ ] **2.5** Footer with `shortcutKeys` keycaps (↑ ↓ move, Enter open).
-- [ ] **2.6** Up / Down / Home / End between the action rows, wrapping, Enter runs (a small
+- [x] **2.5** Footer with `shortcutKeys` keycaps (↑ ↓ move, Enter open).
+- [x] **2.6** Up / Down / Home / End between the action rows, wrapping, Enter runs (a small
       `onKeyDown` on the card; skips hidden rows). Selected = focus: muted background, focus ring,
       Enter keycap only there.
-- [ ] **2.7** Both themes: the Google tint, outline and text pass contrast (AA) on `--card`.
+- [x] **2.7** Both themes: the Google tint, outline and text pass contrast (AA) on `--card`.
+
+Done as (2026-11-29): `auth/login-screen.tsx` rebuilt; `COPY` became `LEAD` (the button text
+never changed). The logo moved out of `welcome.tsx` into `components/logo.tsx` (sized by
+`className`); both screens use it. The caret is `animate-caret` (a `@theme` keyframe in
+`styles/index.css`), off under `motion-reduce:`. The input line is the page `<h1>`; section labels
+are `<h2>`s the sections are labelled by; the promises are a `<ul>`. Footer keys are `Kbd`s
+(arrows and Enter need no `shortcutKeys` mapping). Arrow keys: a `keydown` listener on the
+document, not `onKeyDown` on the card (lint: no key handlers on a plain element; nothing else
+on the page takes keys); rows are `[data-action]`, hidden ones skipped. The `autoFocus` keeps
+its `jsx-a11y/no-autofocus` exception. Deviation from 2.6: the Google row does not change
+background when selected or hovered, only its ring (2px `ring` when selected, darker on hover):
+in dark mode a stronger tint drops its text to about 3.9:1. Contrast at rest: about 6.2:1 light,
+4.7:1 dark. The later action rows (phase 3) get the muted background and the ring.
 
 ## Phase 3: get the app
 

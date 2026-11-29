@@ -1,6 +1,7 @@
 import { Add01Icon, CommandLineIcon, KeyboardIcon, Search01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react"
 
+import { Logo } from "@/components/logo"
 import { Kbd } from "@/components/ui/kbd"
 import { NEW_NOTE_KEYS, shortcutKeys } from "@/lib/platform"
 
@@ -25,7 +26,7 @@ export function Welcome({
     <div className="flex flex-col items-center gap-8 text-center max-sm:gap-5 phone:gap-7">
       <div className="flex flex-col items-center gap-3">
         <div className="flex items-center gap-3 text-3xl font-bold tracking-tight max-sm:text-2xl phone:text-3xl">
-          <Logo />
+          <Logo className="size-10 max-sm:size-8 phone:size-[34px]" />
           Jot
         </div>
         <p className="text-sm text-muted-foreground phone:text-[15px]">
@@ -93,26 +94,5 @@ function Keys({ keys }: { keys: string[] }) {
         </Kbd>
       ))}
     </span>
-  )
-}
-
-// The app icon (app/public/favicon.svg), in the theme's colours rather than fixed black and white.
-function Logo() {
-  return (
-    <svg
-      viewBox="0 0 512 512"
-      aria-hidden="true"
-      className="size-10 max-sm:size-8 phone:size-[34px]"
-    >
-      <rect width="512" height="512" rx="104" className="fill-foreground" />
-      <path
-        d="M222 140 H322 M322 140 V288 Q322 380 232 380 Q172 380 150 330"
-        fill="none"
-        strokeWidth="68"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="stroke-background"
-      />
-    </svg>
   )
 }
