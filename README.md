@@ -156,7 +156,7 @@ The app shell is cached, so an installed Jot opens with no network and updates i
 2. Windows may say "Windows protected your PC" (the app is not code-signed): **More info → Run anyway**.
 3. Sign in with Google once (the app keeps its own sign-in, separate from your browser).
 
-Press **Ctrl+Alt+J** to show or hide it (change it in the gear menu → **Global hotkey…**). It stays on top of other windows; **Ctrl+N** makes a new note. Closing or minimizing the window keeps Jot in the tray (left-click the tray icon to toggle it, right-click for New note, Launch at login and Quit). It starts with Windows, hidden, and updates itself while it is hidden.
+Press **Alt+J** to show or hide it (change it in the gear menu → **Global hotkey…**). It stays on top of other windows; **Ctrl+N** makes a new note. Closing or minimizing the window keeps Jot in the tray (left-click the tray icon to toggle it, right-click for New note, Launch at login and Quit). It starts with Windows, hidden, and updates itself while it is hidden.
 
 **Changing the icon:** replace `app/public/icon-source.svg` (and the rounded `app/public/favicon.svg`), run `pnpm pwa:icons`, commit the generated files in `app/public/`, deploy. For the desktop app also run `pnpm tauri icon app/public/icon-source.svg` and delete the generated `android/`, `ios/` and `64x64.png` in `tauri/icons/`. On iPhone, delete and re-add the Home Screen icon.
 

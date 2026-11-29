@@ -15,6 +15,15 @@ export function isInstalled(): boolean {
   )
 }
 
+// A Windows browser (where the desktop app's installer runs). Also true inside the desktop app.
+export function isWindows(): boolean {
+  return navigator.userAgent.includes("Windows")
+}
+
+export function isAndroid(): boolean {
+  return navigator.userAgent.includes("Android")
+}
+
 // Apple keyboards: shortcuts read ⌘ ⌥ ⇧ instead of Ctrl / Alt / Shift.
 export function isApple(): boolean {
   return /Mac|iPhone|iPad|iPod/.test(navigator.userAgent)
