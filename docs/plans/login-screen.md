@@ -1,7 +1,7 @@
 # Plan: Command-bar login screen
 
-Status (2026-11-29): **design under review**. No code yet; implementation waits for the owner's
-approval.
+Status (2026-11-29): **in progress**. Design approved; phase 1 done in code, its desktop check
+(1.4) waits on the owner.
 Source: owner request, 2026-11-29. Two rounds of mockups; "B. Command bar + get the app" chosen,
 with the install dialog for the Windows warning.
 
@@ -87,14 +87,20 @@ cursor, never focusable or selected. (The mockup's `?points=dim` shows the rejec
 
 ## Phase 1: hotkey default
 
-- [ ] **1.1** `DEFAULT_HOTKEY` in `tauri/src/lib.rs` from `"control+alt+KeyJ"` to `"alt+KeyJ"`.
+- [x] **1.1** `DEFAULT_HOTKEY` in `tauri/src/lib.rs` from `"control+alt+KeyJ"` to `"alt+KeyJ"`.
       Only for people who never set one: a saved `hotkey.txt` keeps its own.
-- [ ] **1.2** Check Alt+J against the app's own shortcuts (`lib/platform.ts`, the action list in
+- [x] **1.2** Check Alt+J against the app's own shortcuts (`lib/platform.ts`, the action list in
       `app.tsx`) and the editor's: a global hotkey takes Alt+J from every app while Jot runs.
-- [ ] **1.3** `README.md` (desktop section, "Press Ctrl+Alt+J") and `docs/plans/desktop-app.md`
+- [x] **1.3** `README.md` (desktop section, "Press Ctrl+Alt+J") and `docs/plans/desktop-app.md`
       (hotkey row and task 2.2) say Alt+J.
 - [ ] **1.4** `cargo check` in `tauri/`, then `pnpm desktop:dev`: Alt+J toggles the window with no
       saved hotkey; a saved one still wins.
+
+Done as (2026-11-29): 1.2 found no Alt+J in the app's actions, the toolbar, the link box or
+TipTap's keymaps (the app's Alt shortcuts all add Ctrl/⌘). The default is parsed with
+`.expect("valid default")` at start, so a bad string would crash the shell; `alt+KeyJ` is the
+same format the hotkey dialog saves (the owner's own `hotkey.txt` already holds it and loads).
+`cargo check` passes. Left for 1.4: the `pnpm desktop:dev` run.
 
 ## Phase 2: the card (web and desktop)
 

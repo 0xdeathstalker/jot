@@ -23,7 +23,7 @@ static FIRST_LOAD_DONE: AtomicBool = AtomicBool::new(false);
 
 // The global hotkey: user-set from the gear menu (app/src/desktop/hotkey-dialog.tsx), kept in a file
 // here, not in the page, so it works even when the page cannot load.
-const DEFAULT_HOTKEY: &str = "control+alt+KeyJ";
+const DEFAULT_HOTKEY: &str = "alt+KeyJ";
 struct Hotkey(Mutex<Shortcut>);
 
 fn hotkey_file(app: &AppHandle) -> tauri::Result<PathBuf> {

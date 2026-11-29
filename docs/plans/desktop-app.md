@@ -17,7 +17,7 @@ stay one React codebase and keep working as they are.
 | Focus loss       | The window stays up. No hide on blur                                                                                                                                                       |
 | Close / minimize | Minimize works as usual. **Close hides to the tray** (quitting would kill the hotkey). Quit is in the tray menu                                                                            |
 | Taskbar          | **Tray only**, no taskbar button. Launches at login, hidden                                                                                                                                |
-| Hotkey           | **User-set**, saved on the device. Toggles the window. A suggested default (`Ctrl+Alt+J`) until the user picks one                                                                         |
+| Hotkey           | **User-set**, saved on the device. Toggles the window. A suggested default (`Alt+J`; `Ctrl+Alt+J` until 2026-11-29) until the user picks one                                               |
 | Who uses it      | The owner and friends (still gated by `ALLOWED_EMAILS` / invites)                                                                                                                          |
 | Code signing     | **None for now** (it is paid, about $10/month). Friends click through SmartScreen ("More info, then Run anyway"). Revisit if it bothers anyone                                             |
 | Shell updates    | `tauri-plugin-updater` with GitHub Releases (free). The web part updates itself with each deploy                                                                                           |
@@ -83,7 +83,7 @@ frameless (without the drag bar of 3.3 the window could not be moved) and the tr
 
 - [x] **2.1** Always-on-top window. Hidden at start, shown when the page has finished loading (no
       blank flash, so no background colour needed).
-- [x] **2.2** Global hotkey (`Ctrl+Alt+J` until 3.6) toggles it, like Raycast: hides it if it is up
+- [x] **2.2** Global hotkey (the default, `Alt+J`, until 3.6; was `Ctrl+Alt+J`) toggles it, like Raycast: hides it if it is up
       and focused, otherwise brings it up and focuses it.
 - [x] **2.3** Close and minimize hide to the tray (minimize too: without a taskbar button a
       minimized window sits as a stub above the taskbar). No taskbar button (`skipTaskbar`). Tray:
