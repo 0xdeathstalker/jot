@@ -1,6 +1,6 @@
 # Plan: Request access
 
-Status (2026-11-29): **proposed**, waiting for the owner's approval.
+Status (2026-11-29): **in progress**. Phases 0 and 1 done; phase 2 (request) next.
 Source: owner request, 2026-11-29. Choices made by the owner: notify by email, approve on a page,
 an approved person becomes an original user. The Google consent screen is already in production
 (owner's screenshot, 2026-11-30), so outside accounts reach Jot's own check.
@@ -84,13 +84,20 @@ How it works today:
 
 ## Phase 1: data and original-user check
 
-- [ ] **1.1** `worker/migrations/0004_access_requests.sql`: the table, unique on email.
-- [ ] **1.2** `isOriginalUser(env, email)` in `worker/src/auth/allowlist.ts`. Replace
+- [x] **1.1** `worker/migrations/0004_access_requests.sql`: the table, unique on email.
+- [x] **1.2** `isOriginalUser(env, email)` in `worker/src/auth/allowlist.ts`. Replace
       `isEmailAllowed` in `auth.ts`, `invites.ts` (`joinStatus`, `isActiveUser`) and `join.ts`.
-- [ ] **1.3** `send_email` binding in `wrangler.jsonc` with no destination named (Cloudflare
+- [x] **1.3** `send_email` binding in `wrangler.jsonc` with no destination named (Cloudflare
       only delivers to verified addresses), then `pnpm cf-typegen`. `OWNER_EMAIL` is a secret, like
       `ALLOWED_EMAILS` (`.dev.vars`, `wrangler secret put`), typed in `worker/src/secrets.d.ts`:
       the owner's address stays out of git.
+
+Done as (2026-11-30): `0004_access_requests.sql` (email stored lowercased, `approved_at`
+added), applied locally with `pnpm db:migrate`. `isOriginalUser(env, email)` sits next to
+`isEmailAllowed` in `allowlist.ts` and replaces it at all four call sites; comments that said
+"ALLOWED_EMAILS" now say "original user". `send_email` binding `EMAIL`; `OWNER_EMAIL` added to
+`secrets.d.ts` and `.dev.vars.example`. Owner: add `OWNER_EMAIL` to `.dev.vars`, and before
+deploying run `pnpm db:migrate:remote` and `pnpm exec wrangler secret put OWNER_EMAIL`.
 
 ## Phase 2: request
 

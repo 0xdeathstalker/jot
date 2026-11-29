@@ -1,6 +1,6 @@
-import { isEmailAllowed } from "./allowlist.ts"
+import { isOriginalUser } from "./allowlist.ts"
 
-// "Join Jot" links (docs/plans/phase-6-sharing.md): an original user (email on ALLOWED_EMAILS)
+// "Join Jot" links (docs/plans/phase-6-sharing.md): an original user (`isOriginalUser`)
 // can bring in JOIN_LIMIT people. The login screen puts the link's token in this cookie just
 // before the Google redirect; the sign-up hook in auth.ts reads it.
 export const JOIN_COOKIE = "jot-invite"
@@ -11,10 +11,10 @@ type Person = { id: string; email: string }
 export type JoinStatus =
   | { status: "ok"; inviter: string }
   | { status: "invalid" } // no such token
-  | { status: "gone" } // revoked, expired, or its maker left ALLOWED_EMAILS
+  | { status: "gone" } // revoked, expired, or its maker is no longer an original user
   | { status: "full" } // the maker has used all their places
 
-// Looks a join token up. A maker who has since left ALLOWED_EMAILS counts as gone: their links
+// Looks a join token up. A maker who is no longer an original user counts as gone: their links
 // die with their access.
 export async function joinStatus(env: Env, token: string): Promise<JoinStatus> {
   const row = await env.DB.prepare(
@@ -25,7 +25,7 @@ export async function joinStatus(env: Env, token: string): Promise<JoinStatus> {
     .first<Person & { revoked_at: number | null; expires_at: number }>()
   if (!row) return { status: "invalid" }
   if (row.revoked_at !== null || row.expires_at <= Date.now()) return { status: "gone" }
-  if (!isEmailAllowed(row.email, env.ALLOWED_EMAILS)) return { status: "gone" }
+  if (!(await isOriginalUser(env, row.email))) return { status: "gone" }
   const used = await env.DB.prepare("SELECT count(*) AS n FROM invited_users WHERE invited_by = ?")
     .bind(row.id)
     .first<{ n: number }>()
@@ -54,7 +54,7 @@ export async function recordJoin(env: Env, userId: string, token: string): Promi
 // Active = may use Jot at all: an original user, or someone who joined through a link.
 // Holding access to a shared note does not make anyone active.
 export async function isActiveUser(env: Env, user: Person): Promise<boolean> {
-  if (isEmailAllowed(user.email, env.ALLOWED_EMAILS)) return true
+  if (await isOriginalUser(env, user.email)) return true
   const row = await env.DB.prepare("SELECT 1 AS ok FROM invited_users WHERE user_id = ?")
     .bind(user.id)
     .first()

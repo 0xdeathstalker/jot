@@ -3,3 +3,4 @@ BETTER_AUTH_SECRET=        # 32+ random chars, e.g. node -e "console.log(require
 GOOGLE_CLIENT_ID=          # Google Cloud Console > Credentials > OAuth client (Web application)
 GOOGLE_CLIENT_SECRET=
 ALLOWED_EMAILS=            # comma-separated Gmail addresses allowed to sign up. Empty = nobody
+OWNER_EMAIL=               # your address, verified in Cloudflare Email Routing: gets and approves access requests

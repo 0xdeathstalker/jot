@@ -16,7 +16,7 @@ export async function getSignedInUser(request: Request, env: Env): Promise<User 
   return session?.user ? { id: session.user.id, email: session.user.email } : null
 }
 
-// The signed-in user, or null. Also null when they are not active (not on ALLOWED_EMAILS and not
+// The signed-in user, or null. Also null when they are not active (not an original user and not
 // invited): the sign-up hook only covers new accounts, so removing someone has to take effect here.
 export async function getUser(request: Request, env: Env): Promise<User | null> {
   const user = await getSignedInUser(request, env)

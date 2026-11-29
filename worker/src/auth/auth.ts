@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth"
 
-import { isEmailAllowed } from "./allowlist.ts"
+import { isOriginalUser } from "./allowlist.ts"
 import { canJoin, JOIN_COOKIE, recordJoin } from "./invites.ts"
 
 // Built per request: bindings and secrets only exist on `env`. `origin` is the request's own
@@ -18,17 +18,18 @@ export function createAuth(env: Env, origin: string) {
     databaseHooks: {
       user: {
         create: {
-          // Returning false aborts the sign-up: only ALLOWED_EMAILS, or a live join link (its token
+          // Returning false aborts the sign-up: only original users (ALLOWED_EMAILS or an approved
+          // access request), or a live join link (its token
           // is in a cookie the login screen set). Existing users are re-checked on each socket
           // connection (worker/src/auth/gate.ts) so removing an email takes effect.
           before: async (user, ctx) => {
-            if (isEmailAllowed(user.email, env.ALLOWED_EMAILS)) return true
+            if (await isOriginalUser(env, user.email)) return true
             const token = ctx?.getCookie(JOIN_COOKIE)
             return token ? canJoin(env, token) : false
           },
           // Record who invited them (and use up one of the inviter's places).
           after: async (user, ctx) => {
-            if (isEmailAllowed(user.email, env.ALLOWED_EMAILS)) return
+            if (await isOriginalUser(env, user.email)) return
             const token = ctx?.getCookie(JOIN_COOKIE)
             if (token) await recordJoin(env, user.id, token)
           },

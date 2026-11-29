@@ -1,11 +1,11 @@
 import type { JoinInfo } from "@shared/api.ts"
 
-import { isEmailAllowed } from "./auth/allowlist.ts"
+import { isOriginalUser } from "./auth/allowlist.ts"
 import { getSignedInUser } from "./auth/gate.ts"
 import { isActiveUser, JOIN_LIMIT, joinStatus, recordJoin } from "./auth/invites.ts"
 import { fail, json, NEVER, newToken, readJson, writeAllowed } from "./http.ts"
 
-// /api/join: "Join Jot" links. Original users (ALLOWED_EMAILS) get one permanent link; anyone
+// /api/join: "Join Jot" links. Original users (`isOriginalUser`) get one permanent link; anyone
 // signed in can accept one. See docs/plans/phase-6-sharing.md, C8.
 export async function handleJoin(request: Request, env: Env): Promise<Response> {
   if (!writeAllowed(request)) return fail(403, "bad_origin")
@@ -26,7 +26,7 @@ export async function handleJoin(request: Request, env: Env): Promise<Response> 
 
   if (path !== "/api/join") return fail(404, "not_found")
   // Only original users make links: invited users cannot bring in more people.
-  if (!isEmailAllowed(user.email, env.ALLOWED_EMAILS)) return fail(403, "forbidden")
+  if (!(await isOriginalUser(env, user.email))) return fail(403, "forbidden")
 
   if (request.method !== "GET") return fail(405, "method_not_allowed")
 
