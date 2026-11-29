@@ -307,6 +307,7 @@ Rules:
 - [x] Action Panel (Ctrl/⌘+K): every action with its keys; one action list feeds the panel and the shortcuts
 - [x] Recently Deleted with Restore, and Delete All Notes (soft delete; shared notes kept)
 - [x] Shared top bar on every platform, sidebar removed; phone: New note and a ⋮ menu
+- [x] Open Shared Link… (`docs/plans/open-share-link.md`): paste a share link into the app, for the desktop app and the installed phone app (no address bar)
 - [x] Editor chrome (phases 6–13): smaller toolbar, toolbar in the web top bar, hide toolbar, phone toolbar that scrolls sideways (close keyboard dropped), scroll fade, toasts, H2 first line on new phone notes, tooltips with keys, shadcn-style checkboxes
 
 ### Welcome view (`docs/plans/welcome-view.md`)

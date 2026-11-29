@@ -1,6 +1,6 @@
 # Plan: Open a share link from inside the app
 
-Status: phases 1–3 done, phase 4 (testing) next (2026-11-29)
+Status: done, all checks passed on desktop, web, iPhone and Android (owner, 2026-11-29)
 
 ## Problem
 
@@ -81,20 +81,20 @@ Check: `pnpm check` passes (2026-11-29). In the browser: phase 4.
 
 ## Phase 4: Test and document
 
-- [ ] **4.1** Desktop (`pnpm desktop:dev`), signed in as B: Action Panel → Open Shared Link…, paste
+- [x] **4.1** Desktop (`pnpm desktop:dev`), signed in as B: Action Panel → Open Shared Link…, paste
       A's link → "Opening shared note…", then the note opens, sits in the list with its badge, and
       syncs both ways (A edits, B sees it; B's edits only if "Can edit").
-- [ ] **4.2** Expired or turned-off link: the share page's existing error ("This link has
+- [x] **4.2** Expired or turned-off link: the share page's existing error ("This link has
       expired…") with "Go to my notes".
-- [ ] **4.3** Garbage text or a join link: the dialog's message, dialog stays open.
-- [ ] **4.4** Owner pasting their own link: opens the note, no duplicate in the list.
-- [ ] **4.5** A note B already has: opens it, no duplicate.
-- [ ] **4.6** Web (`pnpm dev`): same flow from the panel.
-- [ ] **4.6a** iPhone, installed app (`pnpm dev:tunnel`, added to the Home Screen): copy the link in
+- [x] **4.3** Garbage text or a join link: the dialog's message, dialog stays open.
+- [x] **4.4** Owner pasting their own link: opens the note, no duplicate in the list.
+- [x] **4.5** A note B already has: opens it, no duplicate.
+- [x] **4.6** Web (`pnpm dev`): same flow from the panel.
+- [x] **4.6a** iPhone, installed app (`pnpm dev:tunnel`, added to the Home Screen): copy the link in
       Messages, top-bar menu → Actions → Open Shared Link…, tap the box, paste, Open. The note opens.
       The input's 16px text keeps Safari from zooming (context §11); the dialog stays above the
       keyboard.
-- [ ] **4.6b** Android, installed app: same flow.
-- [ ] **4.7** `docs/plans/action-panel.md`: add the row to the actions table.
-- [ ] **4.8** `docs/project-context.md` §10: add a ticked line for this under Action Panel; status
+- [x] **4.6b** Android, installed app: same flow.
+- [x] **4.7** `docs/plans/action-panel.md`: add the row to the actions table.
+- [x] **4.8** `docs/project-context.md` §10: add a ticked line for this under Action Panel; status
       here → done.
