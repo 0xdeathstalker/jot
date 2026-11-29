@@ -1,6 +1,6 @@
 # Plan: Command-bar login screen
 
-Status (2026-11-29): **in progress**. Phases 1 to 3 done; phase 4 (phone) next.
+Status (2026-11-29): **in progress**. Phases 1 to 4 done; phase 5 (checks) next.
 Source: owner request, 2026-11-29. Two rounds of mockups; "B. Command bar + get the app" chosen,
 with the install dialog for the Windows warning.
 
@@ -168,11 +168,21 @@ Android prompt is left for 5.6.
 
 ## Phase 4: phone
 
-- [ ] **4.1** `phone:` classes (CSS variant, as in the welcome view), not `useLayout`: top brand
+- [x] **4.1** `phone:` classes (CSS variant, as in the welcome view), not `useLayout`: top brand
       block, bottom sheet, 48px rows, keycaps, caret, promises and footer hidden.
-- [ ] **4.2** Safe areas: top block clears the status bar, sheet padded by
+- [x] **4.2** Safe areas: top block clears the status bar, sheet padded by
       `env(safe-area-inset-bottom)`.
-- [ ] **4.3** iPhone SE (375×667): the sheet fits with the error showing.
+- [x] **4.3** iPhone SE (375×667): the sheet fits with the error showing.
+
+Done as (2026-11-29): `phone:` classes in `login-screen.tsx` only. A phone-only brand block (56px
+logo, "Jot", one line) takes the free space above, its top padded by
+`env(safe-area-inset-top)`; the card drops its side and bottom borders, rounds only the top, pads
+its bottom by `env(safe-area-inset-bottom)` and casts its shadow upward. The input line loses the
+logo and caret and turns muted; promises and footer are hidden; every row is at least 48px
+(`ACTION_ROW`, the new `INFO_ROW`, the Google row); the Enter keycap is hidden. The desktop app's
+narrow window keeps the card (the `phone:` variant skips it). Checked in headless Edge at
+390×844 (iPhone, light and dark), 375×667 with the refused-account error (fits with room to
+spare) and 412×892 (Android, no install prompt: Sign in only). Real phones are 5.6.
 
 ## Phase 5: check
 

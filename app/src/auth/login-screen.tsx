@@ -45,10 +45,15 @@ const PROMISES: { icon: IconSvgElement; label: string; detail: string }[] = [
 
 // A selectable row (`data-action`): the muted background and the ring when selected.
 const ACTION_ROW =
-  "group flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-[15px] outline-none hover:bg-muted focus-visible:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+  "group flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-[15px] outline-none hover:bg-muted focus-visible:bg-muted focus-visible:ring-2 focus-visible:ring-ring phone:min-h-12"
+
+// A row that only tells (how to install by hand): same shape, never selected.
+const INFO_ROW = "flex items-center gap-3 px-2.5 py-2 text-[15px] phone:min-h-12"
 
 // A Raycast-style command bar (docs/plans/login-screen.md): sign in, get the app, what Jot is.
 // The rows that do something carry `data-action`.
+// Phone (`phone:`): the name fills the quiet top half and the card becomes a bottom sheet in thumb
+// reach, with only Sign in and Get the app (no promises, footer, keycaps or caret).
 export function LoginScreen({ invite = null }: { invite?: InviteLink | null }) {
   const error = getSignInError(invite)
   const cardRef = React.useRef<HTMLDivElement>(null)
@@ -72,18 +77,23 @@ export function LoginScreen({ invite = null }: { invite?: InviteLink | null }) {
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-[radial-gradient(60rem_30rem_at_50%_0%,color-mix(in_oklab,var(--primary)_10%,transparent),transparent_70%)] p-4 pb-18">
+    <main className="flex min-h-dvh items-center justify-center bg-[radial-gradient(60rem_30rem_at_50%_0%,color-mix(in_oklab,var(--primary)_10%,transparent),transparent_70%)] p-4 pb-18 phone:flex-col phone:items-stretch phone:p-0">
+      <div className="hidden flex-1 flex-col items-center justify-center gap-2.5 px-4 pt-[calc(env(safe-area-inset-top)+2rem)] pb-8 text-center phone:flex">
+        <Logo className="size-14" />
+        <p className="text-[28px] leading-none font-bold tracking-tight">Jot</p>
+        <p className="text-muted-foreground">Quick notes on every device, a second later.</p>
+      </div>
       <div
         ref={cardRef}
-        className="w-full max-w-xl divide-y overflow-hidden rounded-4xl border bg-card shadow-[0_30px_60px_-30px_rgb(0_0_0/0.5)]"
+        className="w-full max-w-xl divide-y overflow-hidden rounded-4xl border bg-card shadow-[0_30px_60px_-30px_rgb(0_0_0/0.5)] phone:max-w-none phone:rounded-none phone:rounded-t-2xl phone:border-x-0 phone:border-b-0 phone:pb-[env(safe-area-inset-bottom)] phone:shadow-[0_-16px_40px_-24px_rgb(0_0_0/0.4)]"
       >
         {/* Reads like a launcher's input; it is a heading, not a field. */}
-        <h1 className="flex items-center gap-3 px-4 py-3.5 text-[17px] font-normal">
-          <Logo className="size-6" />
+        <h1 className="flex items-center gap-3 px-4 py-3.5 text-[17px] font-normal phone:text-base phone:text-muted-foreground">
+          <Logo className="size-6 phone:hidden" />
           {LEAD[invite?.kind ?? "none"]}
           <span
             aria-hidden="true"
-            className="-ml-2.5 h-[1.2em] w-0.5 animate-caret bg-primary motion-reduce:animate-none"
+            className="-ml-2.5 h-[1.2em] w-0.5 animate-caret bg-primary motion-reduce:animate-none phone:hidden"
           />
         </h1>
 
@@ -102,7 +112,7 @@ export function LoginScreen({ invite = null }: { invite?: InviteLink | null }) {
             // oxlint-disable-next-line jsx-a11y/no-autofocus -- the page's main action
             autoFocus
             onClick={signIn}
-            className="group flex w-full items-center gap-3 rounded-lg bg-primary/20 px-2.5 py-2 text-left text-[15px] font-semibold text-primary ring-1 ring-primary/45 outline-none ring-inset hover:ring-primary/70 focus-visible:ring-2 focus-visible:ring-ring"
+            className="group flex w-full items-center gap-3 rounded-lg bg-primary/20 px-2.5 py-2 text-left text-[15px] font-semibold text-primary ring-1 ring-primary/45 outline-none ring-inset hover:ring-primary/70 focus-visible:ring-2 focus-visible:ring-ring phone:min-h-12"
           >
             <span className="grid size-7 shrink-0 place-items-center rounded-md border border-primary/45 bg-background">
               <GoogleIcon />
@@ -117,7 +127,7 @@ export function LoginScreen({ invite = null }: { invite?: InviteLink | null }) {
         <GetTheApp />
 
         {/* Facts, not buttons: full-contrast text, no row box or hover, never selected. */}
-        <section aria-labelledby="about-label" className="p-2">
+        <section aria-labelledby="about-label" className="p-2 phone:hidden">
           <SectionLabel id="about-label">Jot</SectionLabel>
           <ul>
             {PROMISES.map(({ icon, label, detail }) => (
@@ -133,7 +143,7 @@ export function LoginScreen({ invite = null }: { invite?: InviteLink | null }) {
           </ul>
         </section>
 
-        <footer className="flex justify-between gap-4 bg-background px-4 py-2 text-xs text-muted-foreground">
+        <footer className="flex justify-between gap-4 bg-background px-4 py-2 text-xs text-muted-foreground phone:hidden">
           <span>Offline-first notes</span>
           <span className="flex items-center gap-1">
             <Kbd size="sm">↑</Kbd>
@@ -158,7 +168,7 @@ function GetTheApp() {
   if (isDesktop() || isInstalled()) row = null
   else if (isIosBrowser()) {
     row = (
-      <div className="flex items-center gap-3 px-2.5 py-2 text-[15px]">
+      <div className={INFO_ROW}>
         <RowIcon icon={SquareArrowUp01Icon} />
         <span>
           Add to Home Screen <Detail>· tap Share in Safari</Detail>
@@ -197,7 +207,7 @@ function GetTheApp() {
   } else if (!isAndroid()) {
     // Other desktop browsers (the desktop app is Windows only) when no install prompt came.
     row = (
-      <div className="flex items-center gap-3 px-2.5 py-2 text-[15px]">
+      <div className={INFO_ROW}>
         <RowIcon icon={SmartPhone01Icon} />
         <span>
           Install <Detail>· install icon in Chrome or Edge's address bar</Detail>
@@ -238,7 +248,7 @@ function SectionLabel({ id, children }: { id: string; children: React.ReactNode 
 // Shown only on the selected row: Enter runs that one.
 function EnterKey() {
   return (
-    <Kbd size="sm" className="invisible group-focus-visible:visible">
+    <Kbd size="sm" className="invisible group-focus-visible:visible phone:hidden">
       Enter
     </Kbd>
   )
