@@ -1,0 +1,128 @@
+# Plan: Request access
+
+Status (2026-11-29): **proposed**, waiting for the owner's approval.
+Source: owner request, 2026-11-29. Choices made by the owner: notify by email, approve on a page,
+an approved person becomes an original user. The Google consent screen is already in production
+(owner's screenshot, 2026-11-30), so outside accounts reach Jot's own check.
+
+## Context
+
+A Google account that is not on `ALLOWED_EMAILS` and has no join link is turned away with "That
+Google account is not allowed to use Jot." It is a dead end: the person cannot ask for access.
+
+The owner wants:
+
+- a **Request access** button for that person,
+- an **email** to the owner,
+- an **Approve page** that lets them in with no secret edit and no redeploy.
+
+An approved person is an **original user**: exactly like an email on `ALLOWED_EMAILS`, including
+a join link for 3 more people. Everything stays free (Cloudflare only).
+
+How it works today:
+
+- **Who may sign up:** the `databaseHooks.user.create.before` hook in `worker/src/auth/auth.ts`
+  refuses the sign-up unless the email passes `isEmailAllowed(email, env.ALLOWED_EMAILS)`
+  (`worker/src/auth/allowlist.ts`) or a join cookie passes `canJoin` (`worker/src/auth/invites.ts`).
+- **A refused person** gets no account and no session. The hook is the only place that sees their
+  verified Google email.
+- **The original-user check** (`isEmailAllowed`) has four callers:
+  - `auth.ts`, both hooks;
+  - `joinStatus`: a link dies when its maker stops being an original user;
+  - `isActiveUser`, re-checked on every connection (`gate.ts`);
+  - `join.ts`: only original users get a join link.
+- **Google:** the consent screen is **In production**, so any Google account gets past Google and
+  reaches the hook above.
+
+## Design
+
+1. **A refused sign-in leaves a signed proof.**
+   - When the `before` hook refuses someone, it sets the `jot-refused` cookie.
+   - The cookie holds their verified email and name, signed with `BETTER_AUTH_SECRET` (HMAC). It
+     lasts about 15 minutes and is `HttpOnly`, `SameSite=Lax`.
+   - Because nobody types an email, nobody can request access in someone else's name. There is no
+     spam form and no CAPTCHA.
+   - Fallback if the hook context cannot set cookies: write a pending row and put only its random
+     id in the cookie.
+2. **Login screen** (`app/src/auth/login-screen.tsx`).
+   - With the refused-account error, a new action row "Request access · as name@gmail.com"
+     appears under the error in Sign in. Arrow keys reach it like the other rows.
+   - The email to show comes from `GET /api/access-requests/me`, which reads the cookie (the page
+     cannot read an `HttpOnly` cookie).
+   - Pressing the row sends `POST /api/access-requests`. The row then becomes the text
+     "Requested. You can sign in once it's approved."
+3. **Worker** (new `worker/src/access.ts`, wired in `worker/src/index.ts`).
+   - Verifies the cookie.
+   - Upserts into the new table `access_requests(id, email UNIQUE, name, requested_at, status:
+     pending | approved)`.
+   - Ignores a repeat within 24 hours, and an email that is already approved.
+   - Sends one email per new request.
+4. **Email to the owner.**
+   - Cloudflare Email Routing `send_email` binding in `wrangler.jsonc`, restricted to the owner's
+     verified address. It is free and can only send to verified addresses, so only the owner is
+     ever emailed.
+   - A plain-text message: name, email, and the link `https://jot.deathstalker.dev/access/<id>`.
+   - Locally, `wrangler dev` only logs it.
+5. **Approve page** (`/access/<id>`, an app route; keep it out of `navigateFallbackDenylist`).
+   - Shows the request and an **Approve** button, which sends
+     `POST /api/access-requests/<id>/approve`.
+   - The Worker requires a session whose email is `OWNER_EMAIL` (new var). Anyone else gets "Only
+     the owner can approve requests."
+   - Approving is a POST, so mail scanners that open links cannot approve anyone.
+6. **Approved means original user.**
+   - New async `isOriginalUser(env, email)`: `isEmailAllowed(...)` or an approved `access_requests`
+     row.
+   - It replaces `isEmailAllowed` at all four call sites, so approved people are treated exactly
+     like `ALLOWED_EMAILS`.
+   - Revoking: delete the row in the D1 console. The per-connection check makes it take effect.
+
+## Phase 0: prerequisite (owner, Google Cloud Console)
+
+- [x] **0.1** Google consent screen in production (already done; Audience shows "In production").
+- [ ] **0.2** Cloudflare dashboard: enable Email Routing on `deathstalker.dev` and verify the owner's
+      destination address.
+
+## Phase 1: data and original-user check
+
+- [ ] **1.1** `worker/migrations/0004_access_requests.sql`: the table, unique on email.
+- [ ] **1.2** `isOriginalUser(env, email)` in `worker/src/auth/allowlist.ts`. Replace
+      `isEmailAllowed` in `auth.ts`, `invites.ts` (`joinStatus`, `isActiveUser`) and `join.ts`.
+- [ ] **1.3** `OWNER_EMAIL` var and the `send_email` binding in `wrangler.jsonc`, then
+      `pnpm cf-typegen`.
+
+## Phase 2: request
+
+- [ ] **2.1** The `before` hook sets the signed `jot-refused` cookie when it refuses.
+- [ ] **2.2** `worker/src/access.ts`: `GET /api/access-requests/me` and `POST /api/access-requests`
+      (cookie check, upsert, 24-hour repeat guard, email). Types in `shared/api.ts`.
+- [ ] **2.3** Login screen: the Request access row, then its "Requested" state. Phone layout too.
+
+## Phase 3: approve
+
+- [ ] **3.1** `POST /api/access-requests/<id>/approve`, owner session only.
+- [ ] **3.2** Approve page at `/access/<id>` (`app/src/auth/`, route in `app/src/app.tsx`): the
+      request, Approve, done or not-owner states.
+
+## Phase 4: check
+
+- [ ] **4.1** `pnpm db:migrate`, `pnpm check`.
+- [ ] **4.2** `pnpm preview:worker` (`http://localhost:8787`), with a Google account not on
+      `ALLOWED_EMAILS`:
+  - it is refused, and Request access shows its email;
+  - pressing it adds a row and logs the email;
+  - the approve link is refused for a non-owner and works for the owner;
+  - the account then signs in and gets a join link that admits someone;
+  - a tampered or expired cookie gets 403.
+- [ ] **4.3** Production, after 0.2: a real outside account goes through the whole flow,
+      and the email arrives.
+
+## Phase 5: docs
+
+- [ ] **5.1** `docs/project-context.md`:
+  - §8: an original user is an email on the list, or an approved request.
+  - §10: a checkbox.
+  - §12: a "Request access" row. Note that this email is owner
+    notification through free Email Routing, not sharing by email (that row stays "no").
+- [ ] **5.2** README setup: Email Routing, the verified destination, `OWNER_EMAIL`. Also fix its
+      stale "leave it in Testing" step: the consent screen is in production.
+- [ ] **5.3** This plan: tick, set status to done.
