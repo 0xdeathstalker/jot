@@ -1,6 +1,6 @@
 # Plan: Open a share link from inside the app
 
-Status: phase 1 done (2026-11-29)
+Status: phases 1–2 done (2026-11-29)
 
 ## Problem
 
@@ -46,18 +46,19 @@ Check: `pnpm check`; the share link still works when loaded in the address bar.
 
 Goal: a small dialog that takes a link and hands back the token.
 
-- [ ] **2.1** New `features/sharing/open-link-dialog.tsx`, same frame as `invite-friend.tsx`
+- [x] **2.1** New `features/sharing/open-link-dialog.tsx`, same frame as `invite-friend.tsx`
       (`Dialog`, `DialogHeader`, `Input`, `Button`). Title "Open a shared note", description
       "Paste the link someone shared with you."
-- [ ] **2.2** One input (autofocused, `aria-label="Share link"`) and an **Open** button; a `<form>`
+- [x] **2.2** One input (autofocused, `aria-label="Share link"`) and an **Open** button; a `<form>`
       so Enter submits. Open is disabled while the input is empty.
-- [ ] **2.3** On submit: parse (phase 1). Valid → `onOpen(token)` and close. Invalid → "Paste the
+- [x] **2.3** On submit: parse (phase 1). Valid → `onOpen(token)` and close. Invalid → "Paste the
       link to a shared note." under the input (`aria-invalid` on it), dialog stays open; the message
       clears on the next keystroke.
-- [ ] **2.4** Input and message reset each time the dialog opens (mount only while open, like
-      `HotkeyDialog`).
+- [x] **2.4** Input and message reset each time the dialog opens (mount only while open, like
+      `HotkeyDialog`): the dialog is `<Dialog open>`; phase 3 renders it only while open.
 
-Check: renders on desktop width (340px) and phone; focus ring not clipped; Esc closes.
+Check (after phase 3, nothing shows it before): renders on desktop width (340px) and phone; focus ring
+not clipped; Esc closes.
 
 ## Phase 3: Wire into the app
 
