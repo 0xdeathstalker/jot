@@ -1,6 +1,6 @@
 # Plan: Open a share link from inside the app
 
-Status: phases 1–2 done (2026-11-29)
+Status: phases 1–3 done, phase 4 (testing) next (2026-11-29)
 
 ## Problem
 
@@ -64,19 +64,20 @@ not clipped; Esc closes.
 
 Goal: a valid token runs the existing share flow without a reload.
 
-- [ ] **3.1** `App` (`app.tsx`): `openShare(token)` sets `invite` to `{ kind: "share", token }`;
+- [x] **3.1** `App` (`app.tsx`): `openShare(token)` sets `invite` to `{ kind: "share", token }`;
       passed to `NotesApp` as `onOpenShare`.
-- [ ] **3.2** `NotesApp`: `openLinkOpen` state; render the dialog (mounted while open) with
+- [x] **3.2** `NotesApp`: `openLinkOpen` state; render the dialog (mounted while open) with
       `onOpen={onOpenShare}`. The existing `shareToken` path then shows `ShareLinkPage`, which ends in
       `openSharedNote` → `onShareDone` as today.
-- [ ] **3.3** Action row `open-link`: "Open Shared Link…", `Link01Icon`, group 1 after Browse Notes,
+- [x] **3.3** Action row `open-link`: "Open Shared Link…", `Link01Icon`, group 1 after Browse Notes,
       `dialog: true`, every layout: desktop, web, and phones, where the installed app needs it as
       much as the desktop app. Phones reach it through the top-bar menu → Actions. No shortcut.
-- [ ] **3.4** Pasting while a note is open: the note's editor unmounts for the share page, then
-      the shared note opens. Back (Ctrl+[) returns to the previous note (`openNote` replaces only
-      the share step).
+- [x] **3.4** Pasting while a note is open: the note's editor unmounts for the share page, then
+      the shared note opens. Back (Ctrl+[) returns to the previous note. `openShare` first pushes
+      `/share/<token>`: the share page's `openNote(id, { replace: true })` then swaps that entry,
+      not the previous note's, and the token still leaves the history.
 
-Check: `pnpm check`.
+Check: `pnpm check` passes (2026-11-29). In the browser: phase 4.
 
 ## Phase 4: Test and document
 
