@@ -1,6 +1,6 @@
 # Plan: Command-bar login screen
 
-Status (2026-11-29): **in progress**. Phases 1 to 4 done; phase 5 (checks) next.
+Status (2026-11-29): **done**. All phases; 5.4 to 5.7 checked by the owner on their devices.
 Source: owner request, 2026-11-29. Two rounds of mockups; "B. Command bar + get the app" chosen,
 with the install dialog for the Windows warning.
 
@@ -20,18 +20,18 @@ owner wants:
 
 ## Final design (owner, 2026-11-29)
 
-Mockups are in `mockup/` until 5.3 deletes them. The chosen one is `mockup/v2/b-command.html`
-(platform, state and theme switcher at the bottom right; `?platform=windows|mac|app|ios|android`).
+Mockups were in `mockup/` (deleted in 6.3; in git history at f87d82c). The chosen one was
+`mockup/v2/b-command.html` (platform, state and theme switcher; `?platform=windows|mac|app|ios|android`).
 
 **Web and desktop.** One centred card (`bg-card`, border, soft shadow, max ~36rem) on the page
 background with a faint ink-blue glow at the top. Top to bottom:
 
 1. **Input line** (not a text field): the Jot logo, the `COPY` lead for the state ("Sign in to
-   open your notes." / "You've been invited to Jot." / "Sign in to open the shared note.") and a
-   blinking ink-blue caret (no blink with `prefers-reduced-motion`).
+   open your notes." / "You've been invited to Jot." / "Sign in to open the shared note."). No caret
+   (removed after review, see "Follow-up").
 2. **"Sign in"**: the error line when there is one, then **one row: the Google "G" and
    "Continue with Google"**. No subtitle. A hint of the accent sets it apart, selected or not:
-   `primary` tint background (~20%), a `primary` inset outline, `primary` text, semibold.
+   `primary` tint background (10%, 20% when selected or hovered), `primary` text, semibold, no outline.
    **Focused on arrival**, so Enter signs in.
 3. **"Get the app"**, by platform (hidden inside the desktop app, `isDesktop()`):
    - **Windows browser**: a row "Jot for Windows · opens over anything with Alt J", `.exe` on the
@@ -50,7 +50,7 @@ background with a faint ink-blue glow at the top. Top to bottom:
 
 **Keyboard.** The rows that do something (Google, the Windows download, Android install) are a
 list: **Up / Down** move between them (wrapping), Home / End jump to the first / last, Enter runs
-the selected one, Tab still works. The selected row gets the muted background and the focus ring,
+the selected one, Tab still works. The selected row gets the `accent` background (as in the Action Panel), no ring,
 and only it shows the Enter keycap. Information rows are never selected.
 
 **Install dialog (Windows).** Opens from the download row; on close, focus goes back to it.
@@ -186,26 +186,47 @@ spare) and 412×892 (Android, no install prompt: Sign in only). Real phones are 
 
 ## Phase 5: check
 
-- [ ] **5.1** `pnpm check` passes.
-- [ ] **5.2** `pnpm dev`, signed out: each state (`/`, `/join/<token>`, `/share/<id>`) shows the
+- [x] **5.1** `pnpm check` passes.
+- [x] **5.2** `pnpm dev`, signed out: each state (`/`, `/join/<token>`, `/share/<id>`) shows the
       right lead; Enter on arrival starts Google sign-in; Down then Enter opens the install dialog
       (Windows); Up / Down wrap; Tab still works; both themes.
-- [ ] **5.3** Errors: a refused account, an expired join link, a share link without an account,
+- [x] **5.3** Errors: a refused account, an expired join link, a share link without an account,
       each shows its message above the Google row.
-- [ ] **5.4** Install dialog: Download fetches the latest `Jot-setup.exe`; installing on a clean
+- [x] **5.4** Install dialog: Download fetches the latest `Jot-setup.exe`; installing on a clean
       Windows shows the warning as described (More info, Run anyway).
-- [ ] **5.5** `pnpm preview:worker` (`http://localhost:8787`): Google round trip works, a join link
+- [x] **5.5** `pnpm preview:worker` (`http://localhost:8787`): Google round trip works, a join link
       still admits a new person (the cookie path is unchanged).
-- [ ] **5.6** Phones via `pnpm dev:tunnel`: iPhone shows Add to Home Screen, Android shows Install
+- [x] **5.6** Phones via `pnpm dev:tunnel`: iPhone shows Add to Home Screen, Android shows Install
       (and it works), installed PWAs show neither; nothing clipped; both themes.
-- [ ] **5.7** `pnpm desktop:dev`: no "Get the app" section; the card fits the 380×320 window
+- [x] **5.7** `pnpm desktop:dev`: no "Get the app" section; the card fits the 380×320 window
       (scrolls, never clips).
+
+Done so far (2026-11-29), in headless Edge over the DevTools protocol: 5.1 passes. 5.2: `/`,
+`/join/<token>` and `/share/<token>` show their leads with the Google row focused; Enter on
+arrival reaches `accounts.google.com`; Tab, Home and Up move as planned; light and dark checked on
+phone sizes. 5.3: `?error=` on each state shows the refused-account, expired-link and no-account
+messages above the Google row. Toward 5.4: the installer URL answers 200 with
+`attachment; filename=Jot-setup.exe` (3.5 MB); the install itself is the owner's. Toward 5.5: on
+`pnpm preview:worker` both leads render, the dialog opens, Enter reaches Google, and a click on
+a join page sets the `jot-invite` cookie; the signed-in round trip is the owner's. Toward 5.7:
+with `__TAURI_INTERNALS__` faked at 380×320, the page gets the `desktop` class, hides Get the app
+and keeps the card layout, scrolling (446px tall), with the Google row in view; the real
+`pnpm desktop:dev` window is the owner's. 5.6 is the owner's. The owner then checked 5.4 to 5.7.
 
 ## Phase 6: docs and clean-up
 
-- [ ] **6.1** `docs/project-context.md`: §12 rows "Login screen: Decided" (command bar, get the
+- [x] **6.1** `docs/project-context.md`: §12 rows "Login screen: Decided" (command bar, get the
       app, install dialog) and "Desktop hotkey default: Decided" (Alt+J, was Ctrl+Alt+J).
-- [ ] **6.2** This plan: tick, set status to done.
-- [ ] **6.3** Delete `mockup/` entirely (`index.html`, `shared.css`, `shared.js`, `01`–`05`,
+- [x] **6.2** This plan: tick, set status to done.
+- [x] **6.3** Delete `mockup/` entirely (`index.html`, `shared.css`, `shared.js`, `01`–`05`,
       `03-command-bar-mobile.html`, and `v2/`). The chosen design is recorded above; it stays in
       git history only if the folder was committed first. Before the PR.
+
+## Follow-up (owner, 2026-11-29)
+
+After trying it: the blinking caret is gone (and its `animate-caret` keyframe in `index.css`), and
+the blue focus outline is replaced by the app's own selection look. Action rows: `bg-accent` when
+selected or hovered, like the Action Panel's selected row. Google row: `bg-primary/10` at rest,
+`bg-primary/20` when selected or hovered, no ring (text contrast at 20% is the 4.7:1 dark / 6.2:1
+light measured in 2.7). The notes in 2.7 and the phase 2 "Done as" about rings describe the earlier
+version.

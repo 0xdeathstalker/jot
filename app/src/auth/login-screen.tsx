@@ -43,9 +43,9 @@ const PROMISES: { icon: IconSvgElement; label: string; detail: string }[] = [
   { icon: Shield01Icon, label: "Private", detail: "invite only" },
 ]
 
-// A selectable row (`data-action`): the muted background and the ring when selected.
+// A selectable row (`data-action`): the accent background when selected, like the Action Panel.
 const ACTION_ROW =
-  "group flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-[15px] outline-none hover:bg-muted focus-visible:bg-muted focus-visible:ring-2 focus-visible:ring-ring phone:min-h-12"
+  "group flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-[15px] outline-none hover:bg-accent focus:bg-accent phone:min-h-12"
 
 // A row that only tells (how to install by hand): same shape, never selected.
 const INFO_ROW = "flex items-center gap-3 px-2.5 py-2 text-[15px] phone:min-h-12"
@@ -53,7 +53,7 @@ const INFO_ROW = "flex items-center gap-3 px-2.5 py-2 text-[15px] phone:min-h-12
 // A Raycast-style command bar (docs/plans/login-screen.md): sign in, get the app, what Jot is.
 // The rows that do something carry `data-action`.
 // Phone (`phone:`): the name fills the quiet top half and the card becomes a bottom sheet in thumb
-// reach, with only Sign in and Get the app (no promises, footer, keycaps or caret).
+// reach, with only Sign in and Get the app (no promises, footer or keycaps).
 export function LoginScreen({ invite = null }: { invite?: InviteLink | null }) {
   const error = getSignInError(invite)
   const cardRef = React.useRef<HTMLDivElement>(null)
@@ -91,10 +91,6 @@ export function LoginScreen({ invite = null }: { invite?: InviteLink | null }) {
         <h1 className="flex items-center gap-3 px-4 py-3.5 text-[17px] font-normal phone:text-base phone:text-muted-foreground">
           <Logo className="size-6 phone:hidden" />
           {LEAD[invite?.kind ?? "none"]}
-          <span
-            aria-hidden="true"
-            className="-ml-2.5 h-[1.2em] w-0.5 animate-caret bg-primary motion-reduce:animate-none phone:hidden"
-          />
         </h1>
 
         <section aria-labelledby="sign-in-label" className="p-2">
@@ -105,14 +101,14 @@ export function LoginScreen({ invite = null }: { invite?: InviteLink | null }) {
             </p>
           )}
           {/* Focused on arrival, so Enter starts the sign-in. A hint of the accent sets it apart,
-              selected or not; the ring shows when it is the selected row. */}
+              selected or not; a stronger tint when it is the selected row. */}
           <button
             type="button"
             data-action
             // oxlint-disable-next-line jsx-a11y/no-autofocus -- the page's main action
             autoFocus
             onClick={signIn}
-            className="group flex w-full items-center gap-3 rounded-lg bg-primary/20 px-2.5 py-2 text-left text-[15px] font-semibold text-primary ring-1 ring-primary/45 outline-none ring-inset hover:ring-primary/70 focus-visible:ring-2 focus-visible:ring-ring phone:min-h-12"
+            className="group flex w-full items-center gap-3 rounded-lg bg-primary/10 px-2.5 py-2 text-left text-[15px] font-semibold text-primary outline-none hover:bg-primary/20 focus:bg-primary/20 phone:min-h-12"
           >
             <span className="grid size-7 shrink-0 place-items-center rounded-md border border-primary/45 bg-background">
               <GoogleIcon />
@@ -248,7 +244,7 @@ function SectionLabel({ id, children }: { id: string; children: React.ReactNode 
 // Shown only on the selected row: Enter runs that one.
 function EnterKey() {
   return (
-    <Kbd size="sm" className="invisible group-focus-visible:visible phone:hidden">
+    <Kbd size="sm" className="invisible group-focus:visible phone:hidden">
       Enter
     </Kbd>
   )

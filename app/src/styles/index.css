@@ -51,16 +51,6 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* The login screen's blinking caret (`animate-caret`). */
-@theme {
-  --animate-caret: caret-blink 1.1s steps(1) infinite;
-  @keyframes caret-blink {
-    50% {
-      opacity: 0;
-    }
-  }
-}
-
 /* Warm "paper and ink" theme: cream / charcoal, one ink-blue accent, crimson for destructive
    actions. Values and contrast ratios: docs/plans/project-theme.md. */
 :root {
