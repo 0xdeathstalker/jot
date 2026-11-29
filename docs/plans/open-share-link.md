@@ -1,6 +1,6 @@
 # Plan: Open a share link from inside the app
 
-Status: planned (2026-11-29)
+Status: phase 1 done (2026-11-29)
 
 ## Problem
 
@@ -33,11 +33,11 @@ No Worker change: `/api/share/accept` already takes the token from the body.
 
 Goal: one parser for the address bar and for pasted text.
 
-- [ ] **1.1** `features/sharing/invite-link.ts`: move the regex into `parseInviteLink(path)`;
+- [x] **1.1** `features/sharing/invite-link.ts`: move the regex into `parseInviteLink(path)`;
       `readInviteLink()` calls it with `window.location.pathname` (behaviour unchanged).
-- [ ] **1.2** Pasted text → path: `new URL(text.trim()).pathname`, so a full link from any Jot host
+- [x] **1.2** `readPastedShareLink(text)`. Pasted text → path: `new URL(text.trim()).pathname`, so a full link from any Jot host
       works (`jot.deathstalker.dev`, `localhost:5173`, the tunnel). Text that is not a URL → null.
-- [ ] **1.3** Only `kind: "share"` counts. A join link or anything else is rejected (phase 2 shows
+- [x] **1.3** Only `kind: "share"` counts. A join link or anything else is rejected (phase 2 shows
       the message).
 
 Check: `pnpm check`; the share link still works when loaded in the address bar.
