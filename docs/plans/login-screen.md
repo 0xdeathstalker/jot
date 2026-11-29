@@ -229,4 +229,5 @@ the blue focus outline is replaced by the app's own selection look. Action rows:
 selected or hovered, like the Action Panel's selected row. Google row: `bg-primary/10` at rest,
 `bg-primary/20` when selected or hovered, no ring (text contrast at 20% is the 4.7:1 dark / 6.2:1
 light measured in 2.7). The notes in 2.7 and the phase 2 "Done as" about rings describe the earlier
-version.
+version. Selected means `:focus`, not `:focus-visible`, so the Google row looks selected
+on arrival in every browser (some do not treat `autoFocus` as keyboard focus).
