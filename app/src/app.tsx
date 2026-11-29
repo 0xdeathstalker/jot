@@ -5,7 +5,6 @@ import {
   Delete02Icon,
   KeyboardIcon,
   Link01Icon,
-  Logout03Icon,
   Moon02Icon,
   PinIcon,
   PinOffIcon,
@@ -15,9 +14,11 @@ import {
   Sun03Icon,
   TextFontIcon,
   UserAdd01Icon,
+  UserCircleIcon,
 } from "@hugeicons/core-free-icons"
 import * as React from "react"
 
+import { AccountDialog } from "@/auth/account-dialog"
 import { LoginScreen } from "@/auth/login-screen"
 import { InstallHint } from "@/components/install-hint"
 import {
@@ -244,6 +245,7 @@ function NotesApp({
   const [hotkeyOpen, setHotkeyOpen] = React.useState(false)
   const [deletedOpen, setDeletedOpen] = React.useState(false)
   const [openLinkOpen, setOpenLinkOpen] = React.useState(false)
+  const [accountOpen, setAccountOpen] = React.useState(false)
   // Kept after closing (open: false) so the count does not change during the close animation.
   const [deleteAll, setDeleteAll] = React.useState<{ count: number; open: boolean } | null>(null)
   const deletableIds = notes
@@ -515,13 +517,13 @@ function NotesApp({
       run: () => setDark(!isDark),
     },
     {
-      id: "sign-out",
-      label: "Sign Out",
-      icon: Logout03Icon,
+      // Who is signed in, and Sign out (docs/plans/account-dialog.md).
+      id: "account",
+      label: "Account…",
+      icon: UserCircleIcon,
       group: 4,
-      destructive: true,
-      disabled: signingOut,
-      run: () => void handleSignOut(),
+      dialog: true,
+      run: () => setAccountOpen(true),
     },
   ]
   useActionShortcuts(actions)
@@ -576,6 +578,18 @@ function NotesApp({
       <InviteDialog info={joinInfo} open={inviteOpen} onOpenChange={setInviteOpen} />
       {/* Mounted only while open, so each open starts with an empty box. */}
       {openLinkOpen && <OpenLinkDialog onOpenChange={setOpenLinkOpen} onOpen={onOpenShare} />}
+      {accountOpen && (
+        <AccountDialog
+          user={user}
+          signingOut={signingOut}
+          // Closed first: the "Syncing…" notice and the unsynced confirm take over from here.
+          onSignOut={() => {
+            setAccountOpen(false)
+            void handleSignOut()
+          }}
+          onOpenChange={setAccountOpen}
+        />
+      )}
       {share && (
         <ShareDialog
           key={share.n}

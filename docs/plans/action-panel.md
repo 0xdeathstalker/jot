@@ -36,7 +36,7 @@ undecided and says it should grow out of the switcher. `editor-blocks.md` keeps 
 | 3     | Delete Note (destructive)                               | Mod+D                        | `handleDelete`, which already has the confirm for shared notes                                                                                            |
 | 3     | Delete All Notes (destructive)                          | Mod+Alt+D                    | new confirm (below)                                                                                                                                       |
 | 4     | Dark Mode / Light Mode (phase 5)                        | none                         | `useTheme` (`hooks/use-theme.ts`)                                                                                                                         |
-| 4     | Sign Out (destructive, phase 5)                         | none                         | moved from `auth/account-footer.tsx`                                                                                                                      |
+| 4     | Account… (was Sign Out, 2026-11-29)                     | none                         | `AccountDialog` (`auth/account-dialog.tsx`): name, email, Sign out (`docs/plans/account-dialog.md`)                                                       |
 
 Pin, Share and Delete Note are hidden when no note is open or the note is an untouched draft.
 They act on the open note only: phase 5 removes the ⋮ menu that acted on any note.
