@@ -28,6 +28,7 @@ undecided and says it should grow out of the switcher. `editor-blocks.md` keeps 
 | 1     | Pin / Unpin Note (label follows state)                  | Mod+Shift+P                  | `togglePin` (`sync/index-doc.ts`)                                                                                                                         |
 | 1     | Share Note…                                             | none                         | `noteActions.onShare`                                                                                                                                     |
 | 1     | Browse Notes                                            | Mod+P                        | `setSwitcherOpen(true)`                                                                                                                                   |
+| 1     | Open Shared Link… (2026-11-29)                          | none                         | `OpenLinkDialog` (`features/sharing/open-link-dialog.tsx`), then the share page (`docs/plans/open-share-link.md`)                                         |
 | 1     | Go Back / Go Forward                                    | Mod+[ / Mod+]                | `history.back()` / `history.forward()`. Disabled when `navigation?.canGoBack` / `canGoForward` is false. If the Navigation API is missing, always enabled |
 | 2     | Global Hotkey… (desktop only)                           | none                         | opens the existing `desktop/hotkey-dialog.tsx`                                                                                                            |
 | 2     | Invite a Friend… (hidden for invited users and offline) | none                         | `InviteDialog` (`features/sharing/invite-friend.tsx`)                                                                                                     |
@@ -35,7 +36,7 @@ undecided and says it should grow out of the switcher. `editor-blocks.md` keeps 
 | 3     | Delete Note (destructive)                               | Mod+D                        | `handleDelete`, which already has the confirm for shared notes                                                                                            |
 | 3     | Delete All Notes (destructive)                          | Mod+Alt+D                    | new confirm (below)                                                                                                                                       |
 | 4     | Dark Mode / Light Mode (phase 5)                        | none                         | `useTheme` (`hooks/use-theme.ts`)                                                                                                                         |
-| 4     | Sign Out (destructive, phase 5)                         | none                         | moved from `auth/account-footer.tsx`                                                                                                                      |
+| 4     | Account… (was Sign Out, 2026-11-29)                     | none                         | `AccountDialog` (`auth/account-dialog.tsx`): name, email, Sign out (`docs/plans/account-dialog.md`)                                                       |
 
 Pin, Share and Delete Note are hidden when no note is open or the note is an untouched draft.
 They act on the open note only: phase 5 removes the ⋮ menu that acted on any note.
@@ -437,6 +438,8 @@ on-screen keyboard. A button closes the keyboard.
 - [x] **9.1** Android (checked by the owner, 2026-11-29): `index.html` already has `interactive-widget=resizes-content`, so the page
       shrinks above the keyboard and `bottom-*` already works there. Confirm it on a real phone.
 - [x] **9.2** ~~iOS ignores that setting.~~ Dropped: iOS keeps fixed bars above the keyboard too (see Done as).
+      Reopened 2026-11-29: only Chrome on iOS does; Safari and the PWA put the keyboard over the bar.
+      Now a measured lift, `docs/plans/phone-toolbar-keyboard.md`.
   - `hooks/use-keyboard-inset.ts` reads `window.visualViewport`:
     `inset = innerHeight - visualViewport.height - visualViewport.offsetTop`. It listens to
     `resize` and `scroll`.

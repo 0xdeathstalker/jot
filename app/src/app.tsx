@@ -4,7 +4,7 @@ import {
   CircleArrowRight01Icon,
   Delete02Icon,
   KeyboardIcon,
-  Logout03Icon,
+  Link01Icon,
   Moon02Icon,
   PinIcon,
   PinOffIcon,
@@ -14,9 +14,11 @@ import {
   Sun03Icon,
   TextFontIcon,
   UserAdd01Icon,
+  UserCircleIcon,
 } from "@hugeicons/core-free-icons"
 import * as React from "react"
 
+import { AccountDialog } from "@/auth/account-dialog"
 import { LoginScreen } from "@/auth/login-screen"
 import { InstallHint } from "@/components/install-hint"
 import {
@@ -42,6 +44,7 @@ import { caretUser } from "@/features/sharing/caret-user"
 import { InviteDialog } from "@/features/sharing/invite-friend"
 import { type InviteLink, readInviteLink } from "@/features/sharing/invite-link"
 import { JoinPage } from "@/features/sharing/join-page"
+import { OpenLinkDialog } from "@/features/sharing/open-link-dialog"
 import { refreshRoles } from "@/features/sharing/refresh-roles"
 import { restoreOwned } from "@/features/sharing/restore-owned"
 import { ShareDialog } from "@/features/sharing/share-dialog"
@@ -92,10 +95,12 @@ function NotesApp({
   user,
   shareToken,
   onShareDone,
+  onOpenShare,
 }: {
   user: AuthUser
   shareToken: string | null
   onShareDone: () => void
+  onOpenShare: (token: string) => void
 }) {
   const { doc, loaded, synced } = useIndexSession(user.id)
   const notes = useNotes(doc)
@@ -239,6 +244,8 @@ function NotesApp({
   const [actionsOpen, setActionsOpen] = React.useState(false)
   const [hotkeyOpen, setHotkeyOpen] = React.useState(false)
   const [deletedOpen, setDeletedOpen] = React.useState(false)
+  const [openLinkOpen, setOpenLinkOpen] = React.useState(false)
+  const [accountOpen, setAccountOpen] = React.useState(false)
   // Kept after closing (open: false) so the count does not change during the close animation.
   const [deleteAll, setDeleteAll] = React.useState<{ count: number; open: boolean } | null>(null)
   const deletableIds = notes
@@ -416,6 +423,15 @@ function NotesApp({
       run: () => setSwitcherOpen(true),
     },
     {
+      id: "open-link",
+      label: "Open Shared Link…",
+      icon: Link01Icon,
+      group: 1,
+      // Every layout: the desktop app and the installed phone app have no address bar to paste into.
+      dialog: true,
+      run: () => setOpenLinkOpen(true),
+    },
+    {
       id: "back",
       label: "Go Back",
       icon: CircleArrowLeft01Icon,
@@ -501,13 +517,13 @@ function NotesApp({
       run: () => setDark(!isDark),
     },
     {
-      id: "sign-out",
-      label: "Sign Out",
-      icon: Logout03Icon,
+      // Who is signed in, and Sign out (docs/plans/account-dialog.md).
+      id: "account",
+      label: "Account…",
+      icon: UserCircleIcon,
       group: 4,
-      destructive: true,
-      disabled: signingOut,
-      run: () => void handleSignOut(),
+      dialog: true,
+      run: () => setAccountOpen(true),
     },
   ]
   useActionShortcuts(actions)
@@ -560,6 +576,20 @@ function NotesApp({
         <DeletedNotesDialog doc={doc} onOpenChange={setDeletedOpen} onRestored={openPicked} />
       )}
       <InviteDialog info={joinInfo} open={inviteOpen} onOpenChange={setInviteOpen} />
+      {/* Mounted only while open, so each open starts with an empty box. */}
+      {openLinkOpen && <OpenLinkDialog onOpenChange={setOpenLinkOpen} onOpen={onOpenShare} />}
+      {accountOpen && (
+        <AccountDialog
+          user={user}
+          signingOut={signingOut}
+          // Closed first: the "Syncing…" notice and the unsynced confirm take over from here.
+          onSignOut={() => {
+            setAccountOpen(false)
+            void handleSignOut()
+          }}
+          onOpenChange={setAccountOpen}
+        />
+      )}
       {share && (
         <ShareDialog
           key={share.n}
@@ -704,6 +734,13 @@ function App() {
   // /join/<token> or /share/<token>, read once: it is the address the page was opened at.
   const [invite, setInvite] = React.useState<InviteLink | null>(readInviteLink)
   const clearInvite = React.useCallback(() => setInvite(null), [])
+  // A share link pasted into the app (Open Shared Link…, docs/plans/open-share-link.md): same flow as
+  // opening the address. Pushed first so the share page's `replace` swaps this entry, not the note
+  // open before it: Back returns there, and the token still leaves the history.
+  const openShare = React.useCallback((token: string) => {
+    window.history.pushState(null, "", `/share/${token}`)
+    setInvite({ kind: "share", token })
+  }, [])
   if (auth.status === "loading") return null
   if (auth.status === "signedOut") return <LoginScreen invite={invite} />
   if (invite?.kind === "join") return <JoinPage token={invite.token} />
@@ -713,6 +750,7 @@ function App() {
       user={auth.user}
       shareToken={invite?.kind === "share" ? invite.token : null}
       onShareDone={clearInvite}
+      onOpenShare={openShare}
     />
   )
 }
