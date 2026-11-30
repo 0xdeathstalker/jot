@@ -3,6 +3,7 @@ import {
   Clock01Icon,
   Download04Icon,
   FlashIcon,
+  GithubIcon,
   LaptopPhoneSyncIcon,
   Shield01Icon,
   SmartPhone01Icon,
@@ -153,7 +154,20 @@ export function LoginScreen({ invite = null }: { invite?: InviteLink | null }) {
         </section>
 
         <footer className="flex justify-between gap-4 bg-background px-4 py-2 text-xs text-muted-foreground phone:hidden">
-          <span>Offline-first notes</span>
+          <span className="flex items-center gap-1.5">
+            Offline-first notes
+            <span aria-hidden>·</span>
+            <a
+              href="https://github.com/0xdeathstalker/jot"
+              target="_blank"
+              rel="noreferrer"
+              title="Jot on GitHub"
+              className="flex items-center gap-1 outline-none hover:text-foreground focus-visible:text-foreground"
+            >
+              <HugeiconsIcon icon={GithubIcon} className="size-3.5" />
+              jot
+            </a>
+          </span>
           <span className="flex items-center gap-1">
             <Kbd size="sm">↑</Kbd>
             <Kbd size="sm">↓</Kbd>
