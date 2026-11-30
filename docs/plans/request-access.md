@@ -1,6 +1,6 @@
 # Plan: Request access
 
-Status (2026-11-29): **in progress**. Phases 0 to 4 done (production checked by the owner, 2026-11-30); phase 5 (docs) next.
+Status (2026-11-30): **in progress**. Phases 0 to 5 done (production checked by the owner); phase 6 (removed users) waits for approval.
 Source: owner request, 2026-11-29. Choices made by the owner: notify by email, approve on a page,
 an approved person becomes an original user. The Google consent screen is already in production
 (owner's screenshot, 2026-11-30), so outside accounts reach Jot's own check.
@@ -188,11 +188,43 @@ allowlist and database:
 
 ## Phase 5: docs
 
-- [ ] **5.1** `docs/project-context.md`:
+- [x] **5.1** `docs/project-context.md`:
   - §8: an original user is an email on the list, or an approved request.
   - §10: a checkbox.
   - §12: a "Request access" row. Note that this email is owner
     notification through free Email Routing, not sharing by email (that row stays "no").
-- [ ] **5.2** README setup: Email Routing, the verified destination, `OWNER_EMAIL`. Also fix its
+- [x] **5.2** README setup: Email Routing, the verified destination, `OWNER_EMAIL`. Also fix its
       stale "leave it in Testing" step: the consent screen is in production.
-- [ ] **5.3** This plan: tick, set status to done.
+- [x] **5.3** This plan: tick, set status to done.
+
+## Phase 6: removed users can ask again
+
+**Gap.** The sign-up hook only runs when an account is created. Someone removed from
+`ALLOWED_EMAILS` (or whose approved row is deleted) after signing up keeps the account: Google
+sign-in still succeeds and the app opens, but the Worker refuses every socket and API call
+(`getUser` in `gate.ts`), so nothing syncs and nothing explains why. They never see Request
+access.
+
+**Fix.** Refuse the sign-in itself, the same way as a refused sign-up:
+
+- Better Auth `databaseHooks.session.create.before` (`worker/src/auth/auth.ts`) runs on every
+  sign-in. It looks up the user and returns `false` unless `isActiveUser` (an original user or an
+  invited one). Returning `false` makes Better Auth skip the session and send the browser back
+  with `?error=unable_to_create_session` (checked in Better Auth 1.7.19 source), so the login
+  screen shows "You are not an active member of Jot."
+- On refusal it calls the same `onRefused` callback, so `index.ts` sets the `jot-refused` cookie and
+  Request access appears. Nothing new in `access.ts`, the page or the email: the request upserts by
+  email, and approving makes the email an original user, so the existing account signs in again
+  with its notes.
+- A new account made through a join link is unaffected: `user.create.after` records the join
+  (`invited_users`) before the session is created.
+- Sessions already open stay until they end. Revoking someone therefore also means deleting their
+  `session` rows (D1 console); the docs say so.
+
+- [ ] **6.1** `session.create.before` hook with `isActiveUser` and `onRefused`.
+- [ ] **6.2** Check on `pnpm preview:worker`: an existing account taken off the local
+      `ALLOWED_EMAILS` (session deleted) is refused with Request access; after approval it signs in
+      and sees its old notes; an original user, an invited user and a new join-link sign-up still
+      get in. `pnpm check`.
+- [ ] **6.3** Docs: project-context §8 (drop the gap sentence; revoking deletes the sessions too),
+      README revoke line. Tick, status done.

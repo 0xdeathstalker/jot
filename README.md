@@ -63,7 +63,7 @@ pnpm dev
 
 Jot logs in with Google, so you need your own OAuth client (free). Any Google account can create it; it does not have to be the account you use in Jot.
 
-1. [Google Cloud Console](https://console.cloud.google.com): create a project, then **Google Auth Platform** (OAuth consent screen): user type **External**, leave it in **Testing**, and add the Google accounts that may use Jot under **Test users**.
+1. [Google Cloud Console](https://console.cloud.google.com): create a project, then **Google Auth Platform** (OAuth consent screen): user type **External**. While it is in **Testing**, only the accounts under **Test users** can sign in; publish it for anyone else (see "Going live" below; Jot's is published).
 2. **Clients → Create client → Web application**. Add the authorized redirect URI `http://localhost:5173/api/auth/callback/google`.
 3. Fill in `.dev.vars` (gitignored):
 
@@ -73,12 +73,15 @@ Jot logs in with Google, so you need your own OAuth client (free). Any Google ac
    | `GOOGLE_CLIENT_ID`     | from the OAuth client                                                                                   |
    | `GOOGLE_CLIENT_SECRET` | from the OAuth client                                                                                   |
    | `ALLOWED_EMAILS`       | comma-separated emails allowed to sign up. **Empty means nobody**                                       |
+   | `OWNER_EMAIL`          | your address: gets access-request emails and is the only one who can approve them                       |
 
 4. Restart `pnpm dev` after changing `.dev.vars`, then open `http://localhost:5173` (use `localhost`, not `127.0.0.1`) and click **Continue with Google**.
 
-`ALLOWED_EMAILS` lists the **original users**: they can sign up and make join links. Anyone else gets in only through a join link made by an original user (see "Sharing" below). To add an original user, add their email to `ALLOWED_EMAILS` (and under **Test users** while the consent screen is still in Testing).
+`ALLOWED_EMAILS` lists the **original users**: they can sign up and make join links. Anyone else gets in only through a join link made by an original user (see "Sharing" below). To add an original user, add their email to `ALLOWED_EMAILS` (and under **Test users** while the consent screen is still in Testing), or approve their access request (below).
 
 **Going live:** for other people to sign in, move the consent screen to production: Google Auth Platform → Audience → **Publish app**. Basic sign-in (name, email, picture) needs no Google review, but the Branding page asks for a home page, privacy policy and terms link. Jot serves them at `/`, `/privacy` and `/terms` (static pages in `app/public/`), and `deathstalker.dev` (your own domain) must be listed under Authorized domains.
+
+**Request access:** someone who is refused can press **Request access**; you get an email with a link to approve them, and they become an original user. The email goes through Cloudflare Email Routing (free), set up once in the dashboard: your domain → **Email** → **Email Routing** → onboard the domain (it adds the MX, SPF and DKIM records), then add and verify your address under **Destination addresses**. That address is `OWNER_EMAIL`. The sender, `jot@deathstalker.dev` (`FROM` in `worker/src/access.ts`), must be on that domain. Locally nothing is sent: the email is written to `.wrangler/tmp/email/`. To revoke someone, delete their `access_requests` row in the D1 console.
 
 ### Check that sync works
 
@@ -125,6 +128,7 @@ pnpm exec wrangler secret put BETTER_AUTH_SECRET   # a NEW random value, not you
 pnpm exec wrangler secret put GOOGLE_CLIENT_ID
 pnpm exec wrangler secret put GOOGLE_CLIENT_SECRET
 pnpm exec wrangler secret put ALLOWED_EMAILS
+pnpm exec wrangler secret put OWNER_EMAIL        # your verified Email Routing address
 pnpm run deploy
 ```
 
