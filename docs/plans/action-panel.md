@@ -599,6 +599,11 @@ Done as (2026-11-28):
 - 12.3: no extra code: `blank-notes.md` E1 already treats an empty H2 as blank. The H2 edit marks
   the note as edited here (E3), but an unlisted draft is skipped by `handleLeftEmpty` and cleaned
   up as a draft.
+- Fix (2026-11-30): a new phone note showed two lines, the H2 and an empty paragraph under it.
+  StarterKit's trailing node adds a paragraph after any last block that is not one, so a tap
+  below the heading put the caret on that second line. StarterKit's is off
+  (`trailingNode: false`); `editor/trailing-node.ts` does the same job but skips a doc that is
+  one empty heading. The paragraph comes back once the heading has text.
 - Phone top bar (owner, 2026-11-28, after the first phase 12 test): New note alone on the left
   and a ⋮ menu on the right with Actions and Search notes (icon and label; `bg-raised`,
   `finalFocus={false}` so the opened dialog keeps focus). Both buttons are 36px with 20px icons
