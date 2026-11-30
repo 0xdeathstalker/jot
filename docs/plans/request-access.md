@@ -1,6 +1,6 @@
 # Plan: Request access
 
-Status (2026-11-29): **in progress**. Phases 0 to 2 done; phase 3 (approve) next.
+Status (2026-11-29): **in progress**. Phases 0 to 4 done (production checked by the owner, 2026-11-30); phase 5 (docs) next.
 Source: owner request, 2026-11-29. Choices made by the owner: notify by email, approve on a page,
 an approved person becomes an original user. The Google consent screen is already in production
 (owner's screenshot, 2026-11-30), so outside accounts reach Jot's own check.
@@ -135,21 +135,55 @@ Not yet checked: a real refused Google sign-in setting the cookie (owner, in 4.2
 
 ## Phase 3: approve
 
-- [ ] **3.1** `POST /api/access-requests/<id>/approve`, owner session only.
-- [ ] **3.2** Approve page at `/access/<id>` (`app/src/auth/`, route in `app/src/app.tsx`): the
+- [x] **3.1** `POST /api/access-requests/<id>/approve`, owner session only.
+- [x] **3.2** Approve page at `/access/<id>` (`app/src/auth/`, route in `app/src/app.tsx`): the
       request, Approve, done or not-owner states.
+
+Done as (2026-11-30):
+
+- **Routes** (`worker/src/access.ts`): `GET /api/access-requests/<id>` and
+  `POST /api/access-requests/<id>/approve`. Both need a signed-in session whose email is
+  `OWNER_EMAIL` (401 signed out, 403 anyone else, 404 unknown id). Approving flips a pending row
+  to approved and returns the request.
+- **Page:** `auth/approve-access-page.tsx` at `/access/<id>`, routed in `app.tsx` after sign-in.
+  It shows the name and email with Not now / Approve, then "Approved. They can sign in with
+  Google now." Errors show as messages. Signed out, the login screen sends Google back to the
+  same `/access/<id>` (`callbackURL`).
+
+Checked on `pnpm dev` with test sessions written to the local database:
+
+- **Routes:** 401 / 403 / 404 / 405 / bad origin as above; the owner can read and approve.
+- **Approval:** an approved email's account gets a join link from `/api/join` (403 before
+  approval).
+- **Page:** shows the request, Approve turns it approved, and a non-owner sees "Only the owner
+  can approve access requests."
+
+The test rows were removed afterwards.
 
 ## Phase 4: check
 
-- [ ] **4.1** `pnpm db:migrate`, `pnpm check`.
-- [ ] **4.2** `pnpm preview:worker` (`http://localhost:8787`), with a Google account not on
+- [x] **4.1** `pnpm db:migrate`, `pnpm check`.
+- [x] **4.2** `pnpm preview:worker` (`http://localhost:8787`), with a Google account not on
       `ALLOWED_EMAILS`:
   - it is refused, and Request access shows its email;
   - pressing it adds a row and logs the email;
   - the approve link is refused for a non-owner and works for the owner;
   - the account then signs in and gets a join link that admits someone;
   - a tampered or expired cookie gets 403.
-- [ ] **4.3** Production, after 0.2: a real outside account goes through the whole flow,
+
+Done as (2026-11-30), on `pnpm preview:worker` with a real Google account removed from the local
+allowlist and database:
+
+- **Fixed on the way:** a refused sign-in landed on Better Auth's own `/api/auth/error` page,
+  because `signIn.social` never passed `errorCallbackURL` (an old bug: the "not allowed" message
+  never showed either). It now passes the same path as `callbackURL`. The message is now "You are
+  not an active member of Jot."
+- **Request:** refused, Request access showed the account's email; pressing it saved a pending row
+  and wrote the email (`.wrangler/tmp/email/`, local only) with the approve link.
+- **Approve:** the owner approved on `/access/<id>`; the account then signed in.
+- **Cookie:** a forged or missing `jot-refused` cookie gets 403.
+
+- [x] **4.3** Production, after 0.2: a real outside account goes through the whole flow,
       and the email arrives.
 
 ## Phase 5: docs

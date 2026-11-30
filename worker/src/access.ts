@@ -2,6 +2,7 @@ import type { AccessRequestInfo } from "@shared/api.ts"
 import { EmailMessage } from "cloudflare:email"
 
 import { isOriginalUser } from "./auth/allowlist.ts"
+import { getSignedInUser } from "./auth/gate.ts"
 import { fail, json, newToken, writeAllowed } from "./http.ts"
 
 // "Request access" (docs/plans/request-access.md). A refused sign-up leaves a short-lived signed
@@ -101,6 +102,7 @@ const findRequest = (env: Env, email: string) =>
 
 // GET /api/access-requests/me: who the login screen may ask for, and how far it got.
 // POST /api/access-requests: send the request (and email the owner).
+// GET /api/access-requests/<id>, POST /api/access-requests/<id>/approve: the owner's approve page.
 export async function handleAccess(request: Request, env: Env): Promise<Response> {
   if (!writeAllowed(request)) return fail(403, "bad_origin")
   const path = new URL(request.url).pathname.replace(/\/$/, "")
@@ -134,7 +136,33 @@ export async function handleAccess(request: Request, env: Env): Promise<Response
     return json({ status: "pending" })
   }
 
+  const match = /^\/api\/access-requests\/([\w-]{20,100})(\/approve)?$/.exec(path)
+  if (match) return handleApprove(request, env, match[1], Boolean(match[2]))
+
   return fail(404, "not_found")
+}
+
+// Only the owner (OWNER_EMAIL, signed in) sees or approves a request. Approving makes the email an
+// original user (`isOriginalUser`): the person signs in again and gets in, with a join link.
+async function handleApprove(request: Request, env: Env, id: string, approve: boolean) {
+  const user = await getSignedInUser(request, env)
+  if (!user) return fail(401, "unauthorized")
+  const owner = env.OWNER_EMAIL?.trim().toLowerCase()
+  if (!owner || user.email.trim().toLowerCase() !== owner) return fail(403, "forbidden")
+
+  if (approve && request.method === "POST") {
+    await env.DB.prepare(
+      "UPDATE access_requests SET status = 'approved', approved_at = ? WHERE id = ? AND status = 'pending'",
+    )
+      .bind(Date.now(), id)
+      .run()
+  } else if (approve || request.method !== "GET") {
+    return fail(405, "method_not_allowed")
+  }
+  const row = await env.DB.prepare("SELECT email, name, status FROM access_requests WHERE id = ?")
+    .bind(id)
+    .first<AccessRequestInfo>()
+  return row ? json(row) : fail(404, "not_found")
 }
 
 async function statusOf(env: Env, email: string): Promise<AccessRequestInfo["status"]> {

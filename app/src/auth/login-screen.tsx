@@ -13,6 +13,7 @@ import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react"
 import type { AccessRequestInfo } from "@shared/api"
 import * as React from "react"
 
+import { readAccessRequestId } from "@/auth/approve-access-page"
 import { authClient } from "@/auth/client"
 import { InstallDialogContent } from "@/auth/install-dialog"
 import { Logo } from "@/components/logo"
@@ -32,7 +33,7 @@ function getSignInError(invite: InviteLink | null): string | null {
   if (invite?.kind === "share") {
     return "That Google account has no Jot account. Ask for a Jot join link first, then open this link again."
   }
-  return "That Google account is not allowed to use Jot."
+  return "You are not an active member of Jot yet."
 }
 
 const LEAD = {
@@ -75,9 +76,16 @@ export function LoginScreen({ invite = null }: { invite?: InviteLink | null }) {
   const signIn = () => {
     // A join link lets a brand-new person sign up: leave its token for the Worker to read.
     if (invite?.kind === "join") setJoinCookie(invite.token)
-    // Come back to the same link page afterwards, so the link is used (or reported) there.
-    const callbackURL = invite ? window.location.pathname : "/"
-    void authClient.signIn.social({ provider: "google", callbackURL })
+    // Come back to the same link page afterwards, so the link is used (or reported) there. The
+    // owner's approve link (/access/<id>) comes back too.
+    const callbackURL = invite || readAccessRequestId() ? window.location.pathname : "/"
+    // A refusal comes back to the same page with ?error=<code> (otherwise Better Auth shows its own
+    // error page).
+    void authClient.signIn.social({
+      provider: "google",
+      callbackURL,
+      errorCallbackURL: callbackURL,
+    })
   }
 
   return (
