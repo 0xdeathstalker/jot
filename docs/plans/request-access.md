@@ -1,6 +1,6 @@
 # Plan: Request access
 
-Status (2026-11-30): **in progress**. Phases 0 to 5 done (production checked by the owner); phase 6 (removed users) waits for approval.
+Status (2026-11-30): **done**. Phases 0 to 6 done; production checked by the owner (phase 4).
 Source: owner request, 2026-11-29. Choices made by the owner: notify by email, approve on a page,
 an approved person becomes an original user. The Google consent screen is already in production
 (owner's screenshot, 2026-11-30), so outside accounts reach Jot's own check.
@@ -233,5 +233,5 @@ access.
       deleted was refused with Request access, approved, then signed in to the same account; the owner
       still signs in. Not checked: an invited user and a new join-link sign-up.
 
-- [ ] **6.3** Docs: project-context §8 (drop the gap sentence; revoking deletes the sessions too),
+- [x] **6.3** Docs: project-context §8 (drop the gap sentence; revoking deletes the sessions too),
       README revoke line. Tick, status done.
