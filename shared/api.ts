@@ -1,4 +1,4 @@
-// The share/join REST API's shapes, shared by the Worker (worker/src/share.ts, worker/src/join.ts) and the
+// The share/join/access-request REST API's shapes, shared by the Worker (worker/src/share.ts, worker/src/join.ts) and the
 // client (app/src/features/sharing/api.ts). Types only: import with `import type`, never runtime code
 // (it would have to run in both the browser and workerd). docs/plans/repo-layout.md
 
@@ -18,3 +18,9 @@ export type SharedNotes = { notes: { noteId: string; role: LinkRole }[] }
 export type OwnedNotes = { notes: string[] }
 // GET /api/join
 export type JoinInfo = { url: string; used: number; limit: number }
+// GET /api/access-requests/me: the Google account just refused, and its request so far.
+export type AccessRequestInfo = {
+  email: string
+  name: string
+  status: "none" | "pending" | "approved"
+}

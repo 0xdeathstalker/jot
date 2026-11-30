@@ -1,6 +1,6 @@
 # Plan: Request access
 
-Status (2026-11-29): **in progress**. Phases 0 and 1 done; phase 2 (request) next.
+Status (2026-11-29): **in progress**. Phases 0 to 2 done; phase 3 (approve) next.
 Source: owner request, 2026-11-29. Choices made by the owner: notify by email, approve on a page,
 an approved person becomes an original user. The Google consent screen is already in production
 (owner's screenshot, 2026-11-30), so outside accounts reach Jot's own check.
@@ -101,10 +101,37 @@ deploying run `pnpm db:migrate:remote` and `pnpm exec wrangler secret put OWNER_
 
 ## Phase 2: request
 
-- [ ] **2.1** The `before` hook sets the signed `jot-refused` cookie when it refuses.
-- [ ] **2.2** `worker/src/access.ts`: `GET /api/access-requests/me` and `POST /api/access-requests`
+- [x] **2.1** The `before` hook sets the signed `jot-refused` cookie when it refuses.
+- [x] **2.2** `worker/src/access.ts`: `GET /api/access-requests/me` and `POST /api/access-requests`
       (cookie check, upsert, 24-hour repeat guard, email). Types in `shared/api.ts`.
-- [ ] **2.3** Login screen: the Request access row, then its "Requested" state. Phone layout too.
+- [x] **2.3** Login screen: the Request access row, then its "Requested" state. Phone layout too.
+
+Done as (2026-11-30):
+
+- **Refusal cookie.** `createAuth` takes an `onRefused` callback that the `before` hook calls
+  when it refuses; `index.ts` passes one for `/api/auth/*` and adds the cookie to Better Auth's
+  response (`withRefusedCookie`). That avoids depending on Better Auth keeping cookies set inside
+  a refused hook. The cookie is `HttpOnly`, `Path=/api/access-requests`, 15 minutes, HMAC with a
+  key derived from `BETTER_AUTH_SECRET` and the label `jot-refused`.
+- **Routes** in `worker/src/access.ts`: `GET /me` (404 without a valid cookie) and `POST` (origin
+  check, already-original answers `approved`, a pending request under 24 hours old answers
+  `pending` without a second email, otherwise upsert and email). The email is raw MIME through
+  `EmailMessage` from `jot@deathstalker.dev`; the name and email only go in the body. A missing
+  `OWNER_EMAIL` or a send failure is logged; the request is saved either way.
+- **Login screen:** `RequestAccess` in `login-screen.tsx`, under the Google row, only when there
+  is an `?error=` and the cookie is valid: an action row "Request access · as <email>", then
+  "Requested · you can sign in once it's approved" (or "Approved · continue with Google again").
+  Google stays focused on arrival.
+
+Checked on `pnpm dev` with a locally signed test cookie:
+
+- `/me` is 404 with no, forged or expired cookie, and 200 with a valid one.
+- A POST without Origin is 403.
+- Two POSTs give one row and one email, and `/me` then says pending.
+- The email's headers and body are right (written to `.wrangler/tmp/email/`).
+- On the page, Down then Enter turns the row into Requested; checked at desktop and phone sizes.
+
+Not yet checked: a real refused Google sign-in setting the cookie (owner, in 4.2).
 
 ## Phase 3: approve
 

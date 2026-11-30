@@ -6,7 +6,12 @@ import { canJoin, JOIN_COOKIE, recordJoin } from "./invites.ts"
 // Built per request: bindings and secrets only exist on `env`. `origin` is the request's own
 // origin, so localhost, workers.dev and the custom domain all work with no code change.
 // Passing the D1 binding as `database` makes Better Auth pick its built-in D1 dialect.
-export function createAuth(env: Env, origin: string) {
+// `onRefused` hears about a refused sign-up, so index.ts can offer that person "Request access".
+export function createAuth(
+  env: Env,
+  origin: string,
+  onRefused?: (refused: { email: string; name: string }) => void,
+) {
   return betterAuth({
     baseURL: origin,
     secret: env.BETTER_AUTH_SECRET,
@@ -25,7 +30,9 @@ export function createAuth(env: Env, origin: string) {
           before: async (user, ctx) => {
             if (await isOriginalUser(env, user.email)) return true
             const token = ctx?.getCookie(JOIN_COOKIE)
-            return token ? canJoin(env, token) : false
+            if (token && (await canJoin(env, token))) return true
+            onRefused?.({ email: user.email, name: user.name })
+            return false
           },
           // Record who invited them (and use up one of the inviter's places).
           after: async (user, ctx) => {

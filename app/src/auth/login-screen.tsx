@@ -1,12 +1,16 @@
 import {
+  CheckmarkCircle02Icon,
+  Clock01Icon,
   Download04Icon,
   FlashIcon,
   LaptopPhoneSyncIcon,
   Shield01Icon,
   SmartPhone01Icon,
   SquareArrowUp01Icon,
+  UserAdd01Icon,
 } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react"
+import type { AccessRequestInfo } from "@shared/api"
 import * as React from "react"
 
 import { authClient } from "@/auth/client"
@@ -118,6 +122,7 @@ export function LoginScreen({ invite = null }: { invite?: InviteLink | null }) {
               <EnterKey />
             </span>
           </button>
+          {error && <RequestAccess />}
         </section>
 
         <GetTheApp />
@@ -151,6 +156,70 @@ export function LoginScreen({ invite = null }: { invite?: InviteLink | null }) {
         </footer>
       </div>
     </main>
+  )
+}
+
+// After a refused sign-in: ask the owner for access as the Google account that was just refused
+// (docs/plans/request-access.md). The Worker knows who that was from a short-lived cookie; with
+// no cookie (expired, or another kind of error) nothing shows.
+function RequestAccess() {
+  const [info, setInfo] = React.useState<AccessRequestInfo | null>(null)
+  const [failed, setFailed] = React.useState(false)
+
+  React.useEffect(() => {
+    fetch("/api/access-requests/me")
+      .then((response) => (response.ok ? (response.json() as Promise<AccessRequestInfo>) : null))
+      .then(setInfo)
+      .catch(() => setInfo(null))
+  }, [])
+
+  const send = async () => {
+    try {
+      const response = await fetch("/api/access-requests", { method: "POST" })
+      if (!response.ok) throw new Error(String(response.status))
+      const { status } = (await response.json()) as Pick<AccessRequestInfo, "status">
+      setInfo((current) => current && { ...current, status })
+      setFailed(false)
+    } catch {
+      setFailed(true)
+    }
+  }
+
+  if (!info) return null
+  if (info.status === "none") {
+    return (
+      <button
+        type="button"
+        data-action
+        onClick={() => void send()}
+        className={`${ACTION_ROW} mt-1`}
+      >
+        <RowIcon icon={UserAdd01Icon} />
+        <span className="min-w-0 truncate">
+          Request access{" "}
+          <Detail>{failed ? "· couldn't send, try again" : `· as ${info.email}`}</Detail>
+        </span>
+        <span className="ml-auto">
+          <EnterKey />
+        </span>
+      </button>
+    )
+  }
+  return (
+    <output className={`${INFO_ROW} mt-1`}>
+      <RowIcon icon={info.status === "approved" ? CheckmarkCircle02Icon : Clock01Icon} />
+      <span className="min-w-0">
+        {info.status === "approved" ? (
+          <>
+            Approved <Detail>· continue with Google again</Detail>
+          </>
+        ) : (
+          <>
+            Requested <Detail>· you can sign in once it's approved</Detail>
+          </>
+        )}
+      </span>
+    </output>
   )
 }
 
