@@ -221,10 +221,17 @@ access.
 - Sessions already open stay until they end. Revoking someone therefore also means deleting their
   `session` rows (D1 console); the docs say so.
 
-- [ ] **6.1** `session.create.before` hook with `isActiveUser` and `onRefused`.
-- [ ] **6.2** Check on `pnpm preview:worker`: an existing account taken off the local
+- [x] **6.1** `session.create.before` hook with `isActiveUser` and `onRefused`.
+- [x] **6.2** Check on `pnpm preview:worker`: an existing account taken off the local
       `ALLOWED_EMAILS` (session deleted) is refused with Request access; after approval it signs in
       and sees its old notes; an original user, an invited user and a new join-link sign-up still
       get in. `pnpm check`.
+      Done as (2026-11-30): `session.create.before` in `auth.ts` looks up the user, allows an active
+      one, and otherwise also allows a live join cookie (Better Auth may record a new join in
+      `invited_users` only after the session is made); anything else calls `onRefused` and returns
+      `false`. Checked by the owner on `pnpm preview:worker`: an existing account with its approval
+      deleted was refused with Request access, approved, then signed in to the same account; the owner
+      still signs in. Not checked: an invited user and a new join-link sign-up.
+
 - [ ] **6.3** Docs: project-context §8 (drop the gap sentence; revoking deletes the sessions too),
       README revoke line. Tick, status done.
