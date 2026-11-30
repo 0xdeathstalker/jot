@@ -7,6 +7,9 @@ interface JotSecrets {
   GOOGLE_CLIENT_SECRET: string
   // Comma-separated emails allowed to create an account. Empty or missing = nobody.
   ALLOWED_EMAILS?: string
+  // The owner's address (verified in Email Routing): access requests are emailed here, and only
+  // this account may approve them. A secret, so the address stays out of git.
+  OWNER_EMAIL?: string
 }
 
 interface Env extends JotSecrets {}

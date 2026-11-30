@@ -1,14 +1,20 @@
 import {
+  CheckmarkCircle02Icon,
+  Clock01Icon,
   Download04Icon,
   FlashIcon,
+  GithubIcon,
   LaptopPhoneSyncIcon,
   Shield01Icon,
   SmartPhone01Icon,
   SquareArrowUp01Icon,
+  UserAdd01Icon,
 } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react"
+import type { AccessRequestInfo } from "@shared/api"
 import * as React from "react"
 
+import { readAccessRequestId } from "@/auth/approve-access-page"
 import { authClient } from "@/auth/client"
 import { InstallDialogContent } from "@/auth/install-dialog"
 import { Logo } from "@/components/logo"
@@ -28,7 +34,7 @@ function getSignInError(invite: InviteLink | null): string | null {
   if (invite?.kind === "share") {
     return "That Google account has no Jot account. Ask for a Jot join link first, then open this link again."
   }
-  return "That Google account is not allowed to use Jot."
+  return "You are not an active member of Jot yet."
 }
 
 const LEAD = {
@@ -71,9 +77,16 @@ export function LoginScreen({ invite = null }: { invite?: InviteLink | null }) {
   const signIn = () => {
     // A join link lets a brand-new person sign up: leave its token for the Worker to read.
     if (invite?.kind === "join") setJoinCookie(invite.token)
-    // Come back to the same link page afterwards, so the link is used (or reported) there.
-    const callbackURL = invite ? window.location.pathname : "/"
-    void authClient.signIn.social({ provider: "google", callbackURL })
+    // Come back to the same link page afterwards, so the link is used (or reported) there. The
+    // owner's approve link (/access/<id>) comes back too.
+    const callbackURL = invite || readAccessRequestId() ? window.location.pathname : "/"
+    // A refusal comes back to the same page with ?error=<code> (otherwise Better Auth shows its own
+    // error page).
+    void authClient.signIn.social({
+      provider: "google",
+      callbackURL,
+      errorCallbackURL: callbackURL,
+    })
   }
 
   return (
@@ -118,6 +131,7 @@ export function LoginScreen({ invite = null }: { invite?: InviteLink | null }) {
               <EnterKey />
             </span>
           </button>
+          {error && <RequestAccess />}
         </section>
 
         <GetTheApp />
@@ -140,7 +154,20 @@ export function LoginScreen({ invite = null }: { invite?: InviteLink | null }) {
         </section>
 
         <footer className="flex justify-between gap-4 bg-background px-4 py-2 text-xs text-muted-foreground phone:hidden">
-          <span>Offline-first notes</span>
+          <span className="flex items-center gap-1.5">
+            Offline-first notes
+            <span aria-hidden>·</span>
+            <a
+              href="https://github.com/0xdeathstalker/jot"
+              target="_blank"
+              rel="noreferrer"
+              title="Jot on GitHub"
+              className="flex items-center gap-1 outline-none hover:text-foreground focus-visible:text-foreground"
+            >
+              <HugeiconsIcon icon={GithubIcon} className="size-3.5" />
+              jot
+            </a>
+          </span>
           <span className="flex items-center gap-1">
             <Kbd size="sm">↑</Kbd>
             <Kbd size="sm">↓</Kbd>
@@ -151,6 +178,70 @@ export function LoginScreen({ invite = null }: { invite?: InviteLink | null }) {
         </footer>
       </div>
     </main>
+  )
+}
+
+// After a refused sign-in: ask the owner for access as the Google account that was just refused
+// (docs/plans/request-access.md). The Worker knows who that was from a short-lived cookie; with
+// no cookie (expired, or another kind of error) nothing shows.
+function RequestAccess() {
+  const [info, setInfo] = React.useState<AccessRequestInfo | null>(null)
+  const [failed, setFailed] = React.useState(false)
+
+  React.useEffect(() => {
+    fetch("/api/access-requests/me")
+      .then((response) => (response.ok ? (response.json() as Promise<AccessRequestInfo>) : null))
+      .then(setInfo)
+      .catch(() => setInfo(null))
+  }, [])
+
+  const send = async () => {
+    try {
+      const response = await fetch("/api/access-requests", { method: "POST" })
+      if (!response.ok) throw new Error(String(response.status))
+      const { status } = (await response.json()) as Pick<AccessRequestInfo, "status">
+      setInfo((current) => current && { ...current, status })
+      setFailed(false)
+    } catch {
+      setFailed(true)
+    }
+  }
+
+  if (!info) return null
+  if (info.status === "none") {
+    return (
+      <button
+        type="button"
+        data-action
+        onClick={() => void send()}
+        className={`${ACTION_ROW} mt-1`}
+      >
+        <RowIcon icon={UserAdd01Icon} />
+        <span className="min-w-0 truncate">
+          Request access{" "}
+          <Detail>{failed ? "· couldn't send, try again" : `· as ${info.email}`}</Detail>
+        </span>
+        <span className="ml-auto">
+          <EnterKey />
+        </span>
+      </button>
+    )
+  }
+  return (
+    <output className={`${INFO_ROW} mt-1`}>
+      <RowIcon icon={info.status === "approved" ? CheckmarkCircle02Icon : Clock01Icon} />
+      <span className="min-w-0">
+        {info.status === "approved" ? (
+          <>
+            Approved <Detail>· continue with Google again</Detail>
+          </>
+        ) : (
+          <>
+            Requested <Detail>· you can sign in once it's approved</Detail>
+          </>
+        )}
+      </span>
+    </output>
   )
 }
 

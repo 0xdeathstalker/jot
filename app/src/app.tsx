@@ -19,6 +19,7 @@ import {
 import * as React from "react"
 
 import { AccountDialog } from "@/auth/account-dialog"
+import { ApproveAccessPage, readAccessRequestId } from "@/auth/approve-access-page"
 import { LoginScreen } from "@/auth/login-screen"
 import { InstallHint } from "@/components/install-hint"
 import {
@@ -744,6 +745,9 @@ function App() {
   if (auth.status === "loading") return null
   if (auth.status === "signedOut") return <LoginScreen invite={invite} />
   if (invite?.kind === "join") return <JoinPage token={invite.token} />
+  // The owner's approve link (docs/plans/request-access.md); signed out, the login screen comes back here.
+  const accessId = readAccessRequestId()
+  if (accessId) return <ApproveAccessPage id={accessId} />
   return (
     <NotesApp
       key={auth.user.id}
