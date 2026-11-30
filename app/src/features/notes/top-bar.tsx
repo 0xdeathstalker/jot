@@ -66,6 +66,8 @@ function BarButton({
 // Phone (owner, 2026-11-28): bigger touch buttons, New note alone on the left, Actions and Search
 // in a ⋮ menu on the right, so the title sits truly centred between two buttons.
 // The top padding keeps it clear of the iPhone notch. It sits above the note's scroll box (app.tsx).
+// Phone: 1.25rem more, because the system dims the top edge of the screen (status bar area) and
+// it reached the top of the buttons with 0.5rem (owner's screenshot, 2026-11-30).
 export function TopBar({
   title,
   onActions,
@@ -85,7 +87,7 @@ export function TopBar({
   return (
     <div
       data-tauri-drag-region
-      className={`relative z-20 box-content flex shrink-0 items-center gap-1 bg-background px-2 select-none ${phone ? "h-11 pt-[calc(env(safe-area-inset-top)+0.5rem)]" : "h-[2.125rem] pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-2"}`}
+      className={`relative z-20 box-content flex shrink-0 items-center gap-1 bg-background px-2 select-none ${phone ? "h-11 pt-[calc(env(safe-area-inset-top)+1.25rem)]" : "h-[2.125rem] pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-2"}`}
     >
       {phone ? (
         <div className={FRAME}>
