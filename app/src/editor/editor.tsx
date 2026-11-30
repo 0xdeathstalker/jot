@@ -25,6 +25,7 @@ import { MarkdownPaste } from "@/editor/markdown"
 import { type Notice, NoticeToast } from "@/editor/notice"
 import { TaskItem } from "@/editor/task-item"
 import { Toolbar } from "@/editor/toolbar"
+import { TrailingNode } from "@/editor/trailing-node"
 import { getTitleAndPreview, type NoteText } from "@/features/notes/note-meta"
 import type { CaretUser } from "@/features/sharing/caret-user"
 import { NoAccess } from "@/features/sharing/no-access"
@@ -159,6 +160,7 @@ export function Editor({
     extensions: [
       StarterKit.configure({
         undoRedo: false,
+        trailingNode: false, // ours (trailing-node.ts) skips a new phone note's empty heading
         // Clicking a link while editing places the cursor; Ctrl/Cmd+click opens it (handleClick
         // below). Viewers' editor is not editable, so a plain click follows the link natively.
         // Ctrl/Cmd+L opens the link box (link-box.tsx). markdownLinks: typing or pasting
@@ -167,6 +169,7 @@ export function Editor({
       }),
       TaskList,
       TaskItem.configure({ nested: true }),
+      TrailingNode,
       NoteImage,
       // Paste plain-text Markdown as formatted text.
       Markdown,
