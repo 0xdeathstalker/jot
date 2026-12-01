@@ -24,7 +24,7 @@ import {
 import { MarkdownPaste } from "@/editor/markdown"
 import { type Notice, NoticeToast } from "@/editor/notice"
 import { TaskItem } from "@/editor/task-item"
-import { Toolbar } from "@/editor/toolbar"
+import { Toolbar, TOOLBAR_ID } from "@/editor/toolbar"
 import { TrailingNode } from "@/editor/trailing-node"
 import { getTitleAndPreview, type NoteText } from "@/features/notes/note-meta"
 import type { CaretUser } from "@/features/sharing/caret-user"
@@ -35,6 +35,22 @@ import type { SharedRole } from "@/sync/index-doc"
 import { stopSyncing, useNoteSession } from "@/sync/provider"
 
 const META_DEBOUNCE_MS = 500
+
+// On phone and desktop the toolbar floats over the bottom of the note (and on Safari sits on the
+// keyboard, which covers it too). ProseMirror keeps the caret above the window's bottom edge, behind
+// the bar: count everything below the bar's top as off-screen, plus a gap, so the line being typed
+// stays in view (docs/plans/caret-above-toolbar.md). `bottom` is a getter: ProseMirror reads it on
+// every scroll, after the keyboard may have moved the bar. Web: the bar is in the top bar, not fixed.
+const SCROLL_EDGE = {
+  top: 5,
+  left: 5,
+  right: 5,
+  get bottom() {
+    const bar = document.getElementById(TOOLBAR_ID)
+    if (!bar || getComputedStyle(bar).position !== "fixed") return 5
+    return Math.max(0, document.documentElement.clientHeight - bar.getBoundingClientRect().top) + 16
+  },
+}
 
 type Props = {
   noteId: string
@@ -113,6 +129,8 @@ export function Editor({
     editable: !readOnly,
     enableContentCheck: true,
     editorProps: {
+      scrollThreshold: SCROLL_EDGE,
+      scrollMargin: SCROLL_EDGE,
       handleClick: (_view, _pos, event) => {
         if (!(event.metaKey || event.ctrlKey)) return false
         const link = (event.target as HTMLElement).closest("a[href]")

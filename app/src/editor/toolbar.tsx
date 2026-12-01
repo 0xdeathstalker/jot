@@ -143,6 +143,9 @@ const lists: Item[] = [
   },
 ]
 
+// The editor keeps the caret above this bar when it floats at the bottom (editor.tsx SCROLL_EDGE).
+export const TOOLBAR_ID = "note-toolbar"
+
 const flags = (editor: Editor, items: Item[]) => items.map((item) => item.isActive(editor))
 
 // Raycast Notes layout: H ▾ | I ▾ | link | image | <> | quote, code block | lists ▾
@@ -194,6 +197,7 @@ export function Toolbar({
   return (
     <div
       ref={barRef}
+      id={TOOLBAR_ID}
       role="toolbar"
       aria-label="Formatting"
       // As wide as its buttons, centred, sticky at the top. Compact like Raycast Notes: 28px
