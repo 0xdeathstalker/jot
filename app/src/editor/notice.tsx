@@ -18,10 +18,11 @@ const SHOW_MS = 4000
 // Where (action-panel.md phase 11, one rule for every toast): top centre, just under the top bar,
 // in the desktop app, on phones and in an installed PWA; bottom centre in a wide browser tab,
 // whose toolbar is in the top bar. z-60: above dialogs and their blur (z-50).
-export function NoticeToast({ notice, onClose }: { notice: Notice | null; onClose: () => void }) {
+// No onClose: a status the caller removes itself ("Syncing…"), no timer and no dismiss button.
+export function NoticeToast({ notice, onClose }: { notice: Notice | null; onClose?: () => void }) {
   const top = useLayout() !== "web" || isInstalled()
   React.useEffect(() => {
-    if (!notice) return
+    if (!notice || !onClose) return
     const timer = setTimeout(onClose, SHOW_MS)
     return () => clearTimeout(timer)
   }, [notice, onClose])
@@ -38,14 +39,16 @@ export function NoticeToast({ notice, onClose }: { notice: Notice | null; onClos
               : "bottom-4",
           )}
         >
-          <button
-            type="button"
-            aria-label="Dismiss"
-            onClick={onClose}
-            className="mt-0.5 text-muted-foreground hover:text-foreground"
-          >
-            <HugeiconsIcon icon={Cancel01Icon} className="size-4" />
-          </button>
+          {onClose && (
+            <button
+              type="button"
+              aria-label="Dismiss"
+              onClick={onClose}
+              className="mt-0.5 text-muted-foreground hover:text-foreground"
+            >
+              <HugeiconsIcon icon={Cancel01Icon} className="size-4" />
+            </button>
+          )}
           <div>
             <p className="text-sm font-medium">{notice.title}</p>
             {notice.description && (

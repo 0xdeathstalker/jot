@@ -26,6 +26,25 @@ static FIRST_LOAD_DONE: AtomicBool = AtomicBool::new(false);
 const DEFAULT_HOTKEY: &str = "alt+KeyJ";
 struct Hotkey(Mutex<Shortcut>);
 
+// tauri-plugin-autostart writes the Run entry unquoted (`C:\Users\A B\...\jot.exe --hidden`), so
+// with a space in the path Windows runs `C:\Users\A` and Jot never starts. Rewrite it quoted;
+// called after every enable and on each start, which also repairs entries from older versions.
+#[cfg(windows)]
+fn quote_autostart(app: &AppHandle) {
+    let name = &app.package_info().name;
+    let (Ok(exe), Ok(key)) = (
+        std::env::current_exe(),
+        windows_registry::CURRENT_USER.create(r"Software\Microsoft\Windows\CurrentVersion\Run"),
+    ) else {
+        return;
+    };
+    if key.get_string(name).is_ok() {
+        let _ = key.set_string(name, format!("\"{}\" {HIDDEN_ARG}", exe.display()));
+    }
+}
+#[cfg(not(windows))]
+fn quote_autostart(_app: &AppHandle) {}
+
 fn hotkey_file(app: &AppHandle) -> tauri::Result<PathBuf> {
     Ok(app.path().app_config_dir()?.join("hotkey.txt"))
 }
@@ -203,6 +222,7 @@ pub fn run() {
                     std::fs::create_dir_all(&dir)?;
                     std::fs::write(&marker, "")?;
                 }
+                quote_autostart(app.handle());
             }
 
             let autostart = CheckMenuItem::with_id(
@@ -242,6 +262,7 @@ pub fn run() {
                         } else {
                             launcher.enable()
                         };
+                        quote_autostart(app);
                         // Show the real state, also if enabling or disabling failed.
                         let _ = autostart.set_checked(launcher.is_enabled().unwrap_or(false));
                     }

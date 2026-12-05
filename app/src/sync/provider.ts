@@ -22,12 +22,104 @@ function createSession({ party, room }: RoomOptions): RoomSession {
   return { doc, provider }
 }
 
+// Sync status (docs/plans/sync-status.md): every open room's socket, for the dot and "Syncing…".
+// A room is catching up from its first connection, or a reconnection after being down
+// CATCH_UP_AFTER_MS, until the server's state is merged (y-websocket "sync"). Shorter blips stay
+// silent: while connected, other devices' edits stream in live and there is nothing to catch up.
+const CATCH_UP_AFTER_MS = 30_000
+type Tracked = { party: string; connected: boolean; catchingUp: boolean }
+const tracked = new Set<Tracked>()
+const statusListeners = new Set<() => void>()
+// `online` null: not known yet (the first socket is still opening), so a start does not flash grey.
+type SyncSnapshot = { online: boolean | null; syncing: boolean }
+let syncSnapshot: SyncSnapshot = { online: null, syncing: false }
+// Known once a socket opens, or OFFLINE_AFTER_MS after the first room started without one.
+const OFFLINE_AFTER_MS = 2000
+let known = false
+let knownTimer: ReturnType<typeof setTimeout> | undefined
+
+function publishSyncStatus() {
+  const rooms = [...tracked]
+  // Online: the note list's socket is open (it is connected for the whole session).
+  const connected = rooms.some((room) => room.party === "index-room" && room.connected)
+  if (connected) known = true
+  const online = connected || (known ? false : null)
+  const syncing = rooms.some((room) => room.connected && room.catchingUp)
+  if (online === syncSnapshot.online && syncing === syncSnapshot.syncing) return
+  syncSnapshot = { online, syncing }
+  for (const listener of statusListeners) listener()
+}
+
+function trackRoom(party: string, provider: YProvider): () => void {
+  const room: Tracked = { party, connected: false, catchingUp: true }
+  let downSince = 0
+  const onStatus = ({ status }: { status: string }) => {
+    if (status === "connected") {
+      if (downSince && Date.now() - downSince >= CATCH_UP_AFTER_MS) room.catchingUp = true
+      room.connected = true
+    } else if (room.connected) {
+      room.connected = false
+      // The last time the server was heard, not now: iOS closes a suspended app's socket only
+      // when it comes back, hours later. (A live socket hears something every < 30 s, or
+      // y-websocket closes it.)
+      downSince = provider.wsLastMessageReceived || Date.now()
+    }
+    publishSyncStatus()
+  }
+  const onSync = (isSynced: boolean) => {
+    if (!isSynced) return
+    room.catchingUp = false
+    publishSyncStatus()
+  }
+  provider.on("status", onStatus)
+  provider.on("sync", onSync)
+  tracked.add(room)
+  knownTimer ??= setTimeout(() => {
+    known = true
+    publishSyncStatus()
+  }, OFFLINE_AFTER_MS)
+  return () => {
+    provider.off("status", onStatus)
+    provider.off("sync", onSync)
+    tracked.delete(room)
+    publishSyncStatus()
+  }
+}
+
+const SHOW_AFTER_MS = 400 // a fast catch-up shows nothing
+const SHOW_AT_LEAST_MS = 600 // once shown, no flash
+
+// `online`: the dot. `syncing`: show "Syncing…" (already debounced for display).
+export function useSyncStatus(): SyncSnapshot {
+  const raw = React.useSyncExternalStore(
+    (listener) => {
+      statusListeners.add(listener)
+      return () => statusListeners.delete(listener)
+    },
+    () => syncSnapshot,
+  )
+  const [shown, setShown] = React.useState(false)
+  const shownAt = React.useRef(0)
+  React.useEffect(() => {
+    if (raw.syncing === shown) return
+    const wait = raw.syncing
+      ? SHOW_AFTER_MS
+      : Math.max(0, SHOW_AT_LEAST_MS - (Date.now() - shownAt.current))
+    const timer = setTimeout(() => {
+      shownAt.current = Date.now()
+      setShown(raw.syncing)
+    }, wait)
+    return () => clearTimeout(timer)
+  }, [raw.syncing, shown])
+  return { online: raw.online, syncing: shown }
+}
+
 // One session per mount: key the calling component by room.
 // Typing never waits on the network. `loaded`: this device's saved copy is in the doc.
 function useRoomSession(options: RoomOptions): { session: RoomSession; loaded: boolean } {
   const [session] = React.useState(() => createSession(options))
   const [loaded, setLoaded] = React.useState(false)
-  const { idbName } = options
+  const { idbName, party } = options
 
   React.useEffect(() => {
     const { doc, provider } = session
@@ -35,6 +127,7 @@ function useRoomSession(options: RoomOptions): { session: RoomSession; loaded: b
     const persistence = new IndexeddbPersistence(idbName, doc)
     let live = true
     void persistence.whenSynced.then(() => live && setLoaded(true))
+    const untrack = trackRoom(party, provider)
     void provider.connect()
 
     // iOS has no background sync: reconnect when the app returns or the network is back.
@@ -54,10 +147,11 @@ function useRoomSession(options: RoomOptions): { session: RoomSession; loaded: b
       // disconnect(), not destroy(): destroy leaks a reconnect timer (partykit #402),
       // and disconnect lets React Strict Mode remount reconnect the same provider.
       live = false
+      untrack()
       provider.disconnect()
       void persistence.destroy()
     }
-  }, [session, idbName])
+  }, [session, idbName, party])
 
   return { session, loaded }
 }

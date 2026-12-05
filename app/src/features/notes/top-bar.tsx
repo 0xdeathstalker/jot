@@ -31,6 +31,27 @@ const BAR_BUTTON =
 const PHONE_BUTTON =
   "rounded-[7px] [&_svg]:size-5 hover:bg-foreground/10 dark:hover:bg-foreground/10 aria-expanded:bg-foreground/15"
 
+// Green while the note list's socket is open, grey when offline; pulses while catching up with
+// other devices (docs/plans/sync-status.md). Not known yet (start): invisible, but keeps its
+// space so the title does not move.
+function SyncDot({ online, syncing }: { online: boolean | null; syncing: boolean }) {
+  const colour =
+    online === null
+      ? "invisible"
+      : online
+        ? "bg-emerald-600 dark:bg-emerald-400"
+        : "bg-muted-foreground/40"
+  return (
+    <>
+      <span
+        aria-hidden
+        className={`inline-block size-2 shrink-0 rounded-full ${colour} ${syncing ? "animate-pulse" : ""}`}
+      />
+      {online !== null && <span className="sr-only">{online ? "Online" : "Offline"}</span>}
+    </>
+  )
+}
+
 // Web and desktop: one of the three framed buttons, with its name and keys on hover.
 function BarButton({
   label,
@@ -70,12 +91,16 @@ function BarButton({
 // it reached the top of the buttons with 0.5rem (owner's screenshot, 2026-11-30).
 export function TopBar({
   title,
+  online,
+  syncing,
   onActions,
   onNew,
   onSearch,
   children,
 }: {
   title?: string
+  online: boolean | null
+  syncing: boolean
   onActions: () => void
   onNew: () => void
   onSearch: () => void
@@ -129,14 +154,22 @@ export function TopBar({
       )}
       {/* Same inset on both sides, so it stays centred: inset-x-32 clears three buttons on the
           left, inset-x-14 one button on each side (phone).
-          Web: the editor puts its formatting toolbar here instead of the title (editor.tsx). */}
+          Web: the editor puts its formatting toolbar here instead of the title (editor.tsx), so
+          the dot sits after the buttons and "Syncing…" is a toast (app.tsx). Elsewhere the dot
+          leads the title, and "Syncing…" takes the title's place while catching up. */}
       {layout === "web" ? (
-        <div id="top-bar-centre" className="absolute inset-x-32 flex justify-center" />
+        <>
+          <span className="px-1.5">
+            <SyncDot online={online} syncing={syncing} />
+          </span>
+          <div id="top-bar-centre" className="absolute inset-x-32 flex justify-center" />
+        </>
       ) : (
         <span
-          className={`pointer-events-none absolute truncate text-center text-sm text-muted-foreground ${phone ? "inset-x-14" : "inset-x-32"}`}
+          className={`pointer-events-none absolute flex items-center justify-center gap-2 text-sm text-muted-foreground ${phone ? "inset-x-14" : "inset-x-32"}`}
         >
-          {title}
+          <SyncDot online={online} syncing={syncing} />
+          <span className="truncate">{syncing ? "Syncing…" : title}</span>
         </span>
       )}
       <div data-tauri-drag-region className="h-full flex-1" />
