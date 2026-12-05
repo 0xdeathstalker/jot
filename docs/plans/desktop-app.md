@@ -92,7 +92,9 @@ frameless (without the drag bar of 3.3 the window could not be moved) and the tr
 - [x] **2.4** Launch at login with `--hidden` (`autostart`): turned on once on the first run of a
       release build, then the tray checkbox owns it. Never in debug builds. One instance only
       (`single-instance`): a second launch brings up the running one. Single instance tested;
-      launch at login is written but needs an installed build to test (phase 4).
+      launch at login is written but needs an installed build to test (phase 4). The plugin writes
+      the Run entry unquoted, so it broke when the install path has a space (`C:\Users\A B\...`):
+      `quote_autostart` in `lib.rs` rewrites it quoted after every enable and on each start.
 - [x] **2.5** Remember size and position (`window-state`). Saved on every hide, not only on a
       clean exit, so a kill or shutdown keeps them.
 - [x] **2.6** Minimum window size 380×320 (`min_inner_size`), a little wider than the toolbar, so
