@@ -30,13 +30,20 @@ const CATCH_UP_AFTER_MS = 30_000
 type Tracked = { party: string; connected: boolean; catchingUp: boolean }
 const tracked = new Set<Tracked>()
 const statusListeners = new Set<() => void>()
-type SyncSnapshot = { online: boolean; syncing: boolean }
-let syncSnapshot: SyncSnapshot = { online: false, syncing: false }
+// `online` null: not known yet (the first socket is still opening), so a start does not flash grey.
+type SyncSnapshot = { online: boolean | null; syncing: boolean }
+let syncSnapshot: SyncSnapshot = { online: null, syncing: false }
+// Known once a socket opens, or OFFLINE_AFTER_MS after the first room started without one.
+const OFFLINE_AFTER_MS = 2000
+let known = false
+let knownTimer: ReturnType<typeof setTimeout> | undefined
 
 function publishSyncStatus() {
   const rooms = [...tracked]
   // Online: the note list's socket is open (it is connected for the whole session).
-  const online = rooms.some((room) => room.party === "index-room" && room.connected)
+  const connected = rooms.some((room) => room.party === "index-room" && room.connected)
+  if (connected) known = true
+  const online = connected || (known ? false : null)
   const syncing = rooms.some((room) => room.connected && room.catchingUp)
   if (online === syncSnapshot.online && syncing === syncSnapshot.syncing) return
   syncSnapshot = { online, syncing }
@@ -67,6 +74,10 @@ function trackRoom(party: string, provider: YProvider): () => void {
   provider.on("status", onStatus)
   provider.on("sync", onSync)
   tracked.add(room)
+  knownTimer ??= setTimeout(() => {
+    known = true
+    publishSyncStatus()
+  }, OFFLINE_AFTER_MS)
   return () => {
     provider.off("status", onStatus)
     provider.off("sync", onSync)

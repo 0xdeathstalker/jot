@@ -66,4 +66,6 @@ A status that says the app is catching up with other devices, shown only when it
 - [x] Short blip (5 s offline) and a live edit while both online: no status (both widths).
 - [x] `pnpm check`.
 
-Seen: on every start the dot is grey for ~0.7 s until the first connection opens.
+Fixed (2026-12-05): the dot was grey for ~0.7 s on every start until the first connection
+opened. Now it is invisible (keeps its space) until a socket opens, or grey 2 s after the first
+room started without one. Re-run: start goes hidden -> Online, no grey; other results unchanged.

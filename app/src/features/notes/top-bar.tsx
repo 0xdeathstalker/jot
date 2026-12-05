@@ -32,15 +32,22 @@ const PHONE_BUTTON =
   "rounded-[7px] [&_svg]:size-5 hover:bg-foreground/10 dark:hover:bg-foreground/10 aria-expanded:bg-foreground/15"
 
 // Green while the note list's socket is open, grey when offline; pulses while catching up with
-// other devices (docs/plans/sync-status.md).
-function SyncDot({ online, syncing }: { online: boolean; syncing: boolean }) {
+// other devices (docs/plans/sync-status.md). Not known yet (start): invisible, but keeps its
+// space so the title does not move.
+function SyncDot({ online, syncing }: { online: boolean | null; syncing: boolean }) {
+  const colour =
+    online === null
+      ? "invisible"
+      : online
+        ? "bg-emerald-600 dark:bg-emerald-400"
+        : "bg-muted-foreground/40"
   return (
     <>
       <span
         aria-hidden
-        className={`inline-block size-2 shrink-0 rounded-full ${online ? "bg-emerald-600 dark:bg-emerald-400" : "bg-muted-foreground/40"} ${syncing ? "animate-pulse" : ""}`}
+        className={`inline-block size-2 shrink-0 rounded-full ${colour} ${syncing ? "animate-pulse" : ""}`}
       />
-      <span className="sr-only">{online ? "Online" : "Offline"}</span>
+      {online !== null && <span className="sr-only">{online ? "Online" : "Offline"}</span>}
     </>
   )
 }
@@ -92,7 +99,7 @@ export function TopBar({
   children,
 }: {
   title?: string
-  online: boolean
+  online: boolean | null
   syncing: boolean
   onActions: () => void
   onNew: () => void
