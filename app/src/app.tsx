@@ -71,11 +71,15 @@ import {
   useNotes,
 } from "@/sync/index-doc"
 import { deleteLocalNote, requestDurableStorage } from "@/sync/local-data"
-import { syncAllLocalData, useIndexSession } from "@/sync/provider"
+import { syncAllLocalData, useIndexSession, useSyncStatus } from "@/sync/provider"
 
 // A new note is a draft until its first edit: not in the list yet (docs/plans/blank-notes.md).
 // Its id survives a reload in sessionStorage (per tab). A stored draft that is not the open note
 // was left some other way: drop its empty local copy.
+const SYNCING: Notice = {
+  title: "Syncing…",
+  description: "Getting changes from your other devices.",
+}
 const DRAFT_KEY = "jot-draft"
 function readDraft(noteId: string | null): string | null {
   try {
@@ -104,6 +108,8 @@ function NotesApp({
   onOpenShare: (token: string) => void
 }) {
   const { doc, loaded, synced } = useIndexSession(user.id)
+  // The dot and "Syncing…" after time away (docs/plans/sync-status.md).
+  const { online, syncing } = useSyncStatus()
   const notes = useNotes(doc)
   const { noteId, openNote } = useNoteId()
   const currentNote = notes.find((note) => note.id === noteId)
@@ -531,6 +537,8 @@ function NotesApp({
 
   const topBar = {
     title: noteId ? currentNote?.title || "Untitled" : undefined,
+    online,
+    syncing,
     onActions: () => setActionsOpen(true),
     onNew: handleNew,
     onSearch: () => setSwitcherOpen(true),
@@ -725,6 +733,8 @@ function NotesApp({
       </AlertDialog>
 
       <NoticeToast notice={notice} onClose={clearNotice} />
+      {/* A browser tab's top bar holds the toolbar, not the title: "Syncing…" is a toast there. */}
+      <NoticeToast notice={layout === "web" && syncing ? SYNCING : null} />
       <InstallHint />
     </div>
   )
