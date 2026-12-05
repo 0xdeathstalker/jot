@@ -129,6 +129,11 @@
   body {
     overscroll-behavior: none;
   }
+  /* Text selection inverts the page colours (not the browser's blue); follows light/dark. */
+  ::selection {
+    background-color: var(--foreground);
+    color: var(--background);
+  }
 }
 
 /* Tiptap content. Tailwind preflight strips heading/list styles, so restore them here.
