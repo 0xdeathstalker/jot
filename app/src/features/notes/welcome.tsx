@@ -11,12 +11,16 @@ import { NEW_NOTE_KEYS, shortcutKeys } from "@/lib/platform"
 // the action list in app.tsx uses.
 // Phone (`phone:`, design M4): no keycaps (no keyboard), 48px bar and rows, rows centred. The
 // home indicator is already cleared by the app shell's safe-area padding (app.tsx).
+// `status`: this device has no notes yet and the server's list has not arrived
+// (docs/plans/welcome-sync-status.md): one line under the tagline, nothing else changes.
 export function Welcome({
+  status,
   onActions,
   onNew,
   onSearch,
   onHotkey,
 }: {
+  status?: "looking" | "offline"
   onActions: () => void
   onNew: () => void
   onSearch: () => void
@@ -33,6 +37,21 @@ export function Welcome({
           Fast notes that sync across your devices and <br className="block sm:hidden" /> work
           offline.
         </p>
+        {status && (
+          // <output>: announced to screen readers as a status.
+          <output
+            className={`block text-sm text-muted-foreground phone:text-[15px] ${status === "looking" ? "animate-pulse" : ""}`}
+          >
+            {status === "looking" ? (
+              "Looking for your notes…"
+            ) : (
+              <>
+                Offline. Your notes will appear when <br />
+                you're back online.
+              </>
+            )}
+          </output>
+        )}
       </div>
 
       {/* A button dressed as an input: the real search is the Action Panel it opens. */}

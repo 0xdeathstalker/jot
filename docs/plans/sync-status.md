@@ -51,7 +51,8 @@ A status that says the app is catching up with other devices, shown only when it
 - [x] 6 Status dot (owner addition): before the title (desktop, phone), after the buttons in a
       browser tab. Online = the note list's socket is open. A start counts as time away too.
       Hidden when no note is open (welcome view): alone in the empty title slot it looked stray
-      (owner, 2026-12-16; `app.tsx` passes `online: null`).
+      (owner, 2026-12-16; `app.tsx` passes `online: null`). "Syncing…" too: on a device with no
+      notes yet the welcome view says it instead (docs/plans/welcome-sync-status.md).
 - [ ] 4 Verify WebView2 hidden window: socket kept or dropped (decides if the desktop ever shows it).
 - [x] 5 Docs: `project-context.md` §12 row.
 

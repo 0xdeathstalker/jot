@@ -115,6 +115,21 @@ function NotesApp({
   const notes = useNotes(doc)
   const { noteId, openNote } = useNoteId()
   const currentNote = notes.find((note) => note.id === noteId)
+  // Welcome view on a device with no notes yet, before the server's list arrives: a line says the
+  // notes are on their way, or that we are offline (docs/plans/welcome-sync-status.md). After
+  // 400 ms, like "Syncing…", so a fast sync shows nothing. `synced` stays true once reached, so
+  // this happens once per session at most. "Syncing…" (top bar, web toast) is left out with no
+  // note open: the line says it there.
+  const waitingForList = loaded && !synced && notes.length === 0
+  const [waitShown, setWaitShown] = React.useState(false)
+  React.useEffect(() => {
+    if (!waitingForList) return
+    const timer = setTimeout(() => setWaitShown(true), 400)
+    return () => clearTimeout(timer)
+  }, [waitingForList])
+  const listStatus =
+    waitingForList && waitShown ? (online === false ? "offline" : "looking") : undefined
+  const noteSyncing = !!noteId && syncing
   // Share dialog opened from the note list. `n` changes on each open: a fresh dialog, no stale details.
   const [share, setShare] = React.useState<{ id: string; n: number; open: boolean } | null>(null)
   // Toast at the bottom (same as the editor's), for a leave or delete the server refused.
@@ -543,7 +558,7 @@ function NotesApp({
     // No note open (welcome view): no dot. Alone in the empty title slot it looked stray
     // (owner, 2026-12-16). `null` hides it but keeps its space.
     online: noteId ? online : null,
-    syncing,
+    syncing: noteSyncing,
     onActions: () => setActionsOpen(true),
     onNew: handleNew,
     onSearch: () => setSwitcherOpen(true),
@@ -653,6 +668,7 @@ function NotesApp({
               <div className="absolute inset-0 overflow-y-auto">
                 <div className="flex min-h-full items-center justify-center p-4">
                   <Welcome
+                    status={listStatus}
                     onActions={() => setActionsOpen(true)}
                     onNew={handleNew}
                     onSearch={() => setSwitcherOpen(true)}
@@ -748,7 +764,7 @@ function NotesApp({
 
       <NoticeToast notice={notice} onClose={clearNotice} />
       {/* A browser tab's top bar holds the toolbar, not the title: "Syncing…" is a toast there. */}
-      <NoticeToast notice={layout === "web" && syncing ? SYNCING : null} />
+      <NoticeToast notice={layout === "web" && noteSyncing ? SYNCING : null} />
       <InstallHint />
     </div>
   )
