@@ -293,7 +293,7 @@ Rules:
 
 - [x] Login with Google (Better Auth + D1), session cookie instead of a JWT. Only emails in `ALLOWED_EMAILS`, or people holding a valid join link (Phase 6), can sign up; sign-out syncs, then clears this account's local data from the device (other accounts' stay, `docs/plans/note-list-sync.md` task 6)
 - [x] The Worker checks the session and note ownership before connecting (`onBeforeConnect`/`onBeforeRequest`, Origin check, `index-<userId>` only). `run_worker_first` covers `/api/*` and `/parties/*`
-- [x] Deployed on `jot.<account>.workers.dev` and the custom domain `jot.deathstalker.dev` (its DNS was already on Cloudflare), via `pnpm run deploy`
+- [x] Deployed on `jot.<account>.workers.dev` and the custom domain `jot.deathstalker.dev` (its DNS was already on Cloudflare), via `pnpm run deploy`; since 2026-11-29 every merge to `main` deploys (`.github/workflows/deploy.yml`, `docs/plans/deploy-on-merge.md`)
 
 ### Phase 5: PWA polish
 
