@@ -1,6 +1,6 @@
 # Plan: Search dialog ordered by last opened, with sections and row actions
 
-Status: in progress (owner approved, 2026-12-16). Design: mockup A (`mockup/switcher.html`, local only)
+Status: done in code (2026-12-16), checked headlessly (D1–D4, D7–D9). Waiting for the owner's phone and desktop check (D5 shared deletes, D6, D10).
 
 Problem: the search dialog (Ctrl/⌘+P, `note-switcher.tsx`) orders notes by last **edit**. Opening a
 note does not move it, so the current note can sit below a note edited earlier, and the highlight
@@ -138,5 +138,5 @@ through the server), D10 (iPhone home-screen app, desktop app).
 
 ### E. Close
 
-- [ ] **E1.** `pnpm check`. `docs/project-context.md` §7 (`openedAt`) and §12 (decision). This
+- [x] **E1.** `pnpm check`. `docs/project-context.md` §7 (`openedAt`) and §12 (decision). This
       plan's status. `mockup/` is git-ignored (never committed): delete it locally once done.
