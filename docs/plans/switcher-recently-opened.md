@@ -92,16 +92,16 @@ Branch `feat/switcher-recently-opened` (from `main`). No new packages.
 
 ### C. Search dialog (`note-switcher.tsx`, `use-note-search.ts`)
 
-- [ ] **C1.** `useNoteSearch` filters instead of ranking: matches keep the list's order.
-- [ ] **C2.** Sections "Pinned" / "Notes" with a divider; empty sections left out. Same while
+- [x] **C1.** `useNoteSearch` filters instead of ranking: matches keep the list's order.
+- [x] **C2.** Sections "Pinned" / "Notes" with a divider; empty sections left out. Same while
       searching. Arrow keys move across sections, skipping headings.
-- [ ] **C3.** Row text: "• Current" for the open note, "Opened X ago" (`openedAt ?? updatedAt`)
+- [x] **C3.** Row text: "• Current" for the open note, "Opened X ago" (`openedAt ?? updatedAt`)
       for the rest, then characters.
-- [ ] **C4.** Start highlight on the current note (first row when none is open, or when typing);
+- [x] **C4.** Start highlight on the current note (first row when none is open, or when typing);
       scroll it into view with its section heading (scroll margin).
-- [ ] **C5.** Row buttons Pin / Unpin and Delete (aria-labels, tooltips on desktop), on the
+- [x] **C5.** Row buttons Pin / Unpin and Delete (aria-labels, tooltips on desktop), on the
       highlighted row only, every platform. A button click does not open the note.
-- [ ] **C6.** One highlight (How it works, 6): `active` is the only source of the row background
+- [x] **C6.** One highlight (How it works, 6): `active` is the only source of the row background
       and the buttons; no row `:hover` style; mouse takes it on a real `mousemove` only (position
       changed), no `mouseenter` / `mouseover`; kept when the mouse leaves; re-found by note id when
       the list changes; buttons not focusable, focus stays in the input.
