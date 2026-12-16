@@ -18,7 +18,10 @@ export async function restoreOwned(doc: Doc) {
     const read = await readNote(id, (note) =>
       isBlankDocument(note) ? "blank" : getTitleAndPreview(docText(note)),
     )
-    // Blank notes (made before drafts existed) stay out. Unreadable ones go in untitled.
-    if (read !== "blank") restoreNote(doc, id, read)
+    // Blank notes (abandoned drafts: the server owns an empty room for each) stay out. Unreadable
+    // ones (timed out, e.g. a slow start after iOS relaunched the PWA) are tried again next launch:
+    // added untitled, they piled up as empty notes (issue #22).
+    if (read === null || read === "blank") continue
+    restoreNote(doc, id, read)
   }
 }

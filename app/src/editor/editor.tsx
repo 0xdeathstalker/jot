@@ -24,7 +24,7 @@ import {
 import { MarkdownPaste } from "@/editor/markdown"
 import { type Notice, NoticeToast } from "@/editor/notice"
 import { TaskItem } from "@/editor/task-item"
-import { Toolbar, TOOLBAR_ID } from "@/editor/toolbar"
+import { PHONE_BAR_SLOT, Toolbar, TOOLBAR_ID } from "@/editor/toolbar"
 import { TrailingNode } from "@/editor/trailing-node"
 import { getTitleAndPreview, type NoteText } from "@/features/notes/note-meta"
 import type { CaretUser } from "@/features/sharing/caret-user"
@@ -36,13 +36,15 @@ import { stopSyncing, useNoteSession } from "@/sync/provider"
 
 const META_DEBOUNCE_MS = 500
 
-// On phone and desktop the toolbar floats over the bottom of the note (and on Safari sits on the
-// keyboard, which covers it too). ProseMirror keeps the caret above the window's bottom edge, behind
-// the bar: count everything below the bar's top as off-screen, plus a gap, so the line being typed
-// stays in view (docs/plans/caret-above-toolbar.md). `bottom` is a getter: ProseMirror reads it on
-// every scroll, after the keyboard may have moved the bar. Web: the bar is in the top bar, not fixed.
+// Desktop app: the toolbar floats over the bottom of the note. ProseMirror keeps the caret above the
+// window's bottom edge, behind the bar: count everything below the bar's top as off-screen, plus a
+// gap, so the line being typed stays in view (docs/plans/caret-above-toolbar.md). Phone and web:
+// the bar is not fixed (a row under the note, or in the top bar), the note box ends above it.
+// Top: one line kept visible above the caret (a 24px body line + the 0.4em block gap, room for an
+// h2), so Backspace up a note does not leave the caret line under the top bar
+// (docs/plans/caret-line-above.md). The first line needs no case: the box stops at scrollTop 0.
 const SCROLL_EDGE = {
-  top: 5,
+  top: 44,
   left: 5,
   right: 5,
   get bottom() {
@@ -292,16 +294,36 @@ export function Editor({
   // page without the bar) the toolbar stays inline above the note.
   const layout = useLayout()
   const [barSlot, setBarSlot] = React.useState<HTMLElement | null>(null)
+  // Phone: a row under the note (app.tsx), so it sits on the keyboard by layout.
   React.useEffect(() => {
+    const slot = { web: "top-bar-centre", phone: PHONE_BAR_SLOT, desktop: null }[layout]
     // The slot is a DOM node another component commits: it can only be read after commit.
     // oxlint-disable-next-line react/set-state-in-effect
-    setBarSlot(layout === "web" ? document.getElementById("top-bar-centre") : null)
+    setBarSlot(slot ? document.getElementById(slot) : null)
   }, [layout])
 
-  // Phone and desktop: the bar is fixed to the bottom of the window, but rendered in <body>, outside
-  // the note's scroll box. That box carries shadcn's `scroll-fade` edge mask, which would otherwise
-  // fade the bar along with the note (2026-11-28).
-  const portalTo = barSlot ?? (layout === "web" ? null : document.body)
+  // Phone: the keyboard opening shrinks the note box (hooks/use-visible-height.ts) after the caret
+  // was placed: bring the caret back into view once the new height is laid out.
+  React.useEffect(() => {
+    const vv = window.visualViewport
+    if (!editor || layout !== "phone" || !vv) return
+    let frame = 0
+    const onResize = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        if (editor.isFocused) editor.commands.scrollIntoView()
+      })
+    }
+    vv.addEventListener("resize", onResize)
+    return () => {
+      cancelAnimationFrame(frame)
+      vv.removeEventListener("resize", onResize)
+    }
+  }, [editor, layout])
+
+  // Desktop: the bar is fixed to the bottom of the window, but rendered in <body>, outside the
+  // note's scroll box, so it never scrolls with the note.
+  const portalTo = barSlot ?? (layout === "desktop" ? document.body : null)
 
   if (lost) return <NoAccess onRemove={() => onRemoveLost?.()} />
 
@@ -313,7 +335,7 @@ export function Editor({
         disabled={readOnly || outdated}
         notify={setNotice}
         onPickImages={(files) => void insertImageFiles(editor.view, doc, files, setNotice)}
-        inBar={!!barSlot}
+        inBar={layout === "web" && !!barSlot}
       />
     </TooltipProvider>
   )

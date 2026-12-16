@@ -148,15 +148,10 @@
   caret-color: var(--primary);
 }
 
-/* Phones and the desktop app: the toolbar sits at the bottom of the window; keep the last lines
-   clear of it. */
+/* Desktop app: the toolbar floats at the bottom of the window; keep the last lines clear of it.
+   Phone: the toolbar is a row under the note, nothing to clear. */
 .desktop .ProseMirror {
   padding-bottom: 5rem;
-}
-@media (width < 40rem) {
-  .ProseMirror {
-    padding-bottom: 5rem;
-  }
 }
 
 .ProseMirror > * + * {

@@ -293,7 +293,7 @@ Rules:
 
 - [x] Login with Google (Better Auth + D1), session cookie instead of a JWT. Only emails in `ALLOWED_EMAILS`, or people holding a valid join link (Phase 6), can sign up; sign-out syncs, then clears this account's local data from the device (other accounts' stay, `docs/plans/note-list-sync.md` task 6)
 - [x] The Worker checks the session and note ownership before connecting (`onBeforeConnect`/`onBeforeRequest`, Origin check, `index-<userId>` only). `run_worker_first` covers `/api/*` and `/parties/*`
-- [x] Deployed on `jot.<account>.workers.dev` and the custom domain `jot.deathstalker.dev` (its DNS was already on Cloudflare), via `pnpm run deploy`
+- [x] Deployed on `jot.<account>.workers.dev` and the custom domain `jot.deathstalker.dev` (its DNS was already on Cloudflare), via `pnpm run deploy`; since 2026-11-29 every merge to `main` deploys (`.github/workflows/deploy.yml`, `docs/plans/deploy-on-merge.md`)
 
 ### Phase 5: PWA polish
 
@@ -379,9 +379,13 @@ Rules:
 - Inputs need **≥ 16px** font, or Safari zooms in.
 - Use `viewport-fit=cover` + `env(safe-area-inset-*)`, and set `overscroll-behavior: none`.
 - There's no share-target API and no install prompt on iOS, so show your own install hint.
-- The keyboard covers `position: fixed; bottom` bars in Safari and the PWA, not in Chrome on iOS,
-  which lifts them itself but reports the same `visualViewport`. `hooks/use-keyboard-lift.ts`
-  measures and lifts, skipping `CriOS` (`docs/plans/phone-toolbar-keyboard.md`).
+- iOS (Safari, Chrome, home-screen app) draws the keyboard over the page: `100dvh` ignores it,
+  only `visualViewport` shrinks (Android resizes, `interactive-widget`). On phone the app is sized
+  to `visualViewport.height` (`hooks/use-visible-height.ts`) and the toolbar is a row under the
+  note, not `position: fixed`. Never measure or lift fixed bars per browser instead
+  (`docs/plans/typing-page-shift.md`, replaces `phone-toolbar-keyboard.md`).
+- Never let ProseMirror scroll the window: on iOS it pans the page under the keyboard on each
+  keystroke. The note scroll box in `app.tsx` is `sticky`, which ends ProseMirror's walk there.
 
 ### Cloudflare traps
 

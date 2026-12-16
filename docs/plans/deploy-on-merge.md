@@ -1,6 +1,6 @@
 # Plan: Deploy on merge
 
-Status: workflow written; needs the two repo secrets, then a first run
+Status: done. Secrets set; every merge to `main` deploys (runs green since PR #17, 2026-11-29).
 
 Goal: a push to `main` (a merged PR) deploys the app, so nobody has to run `pnpm run deploy` by hand.
 
@@ -18,7 +18,7 @@ Goal: a push to `main` (a merged PR) deploys the app, so nobody has to run `pnpm
 ## Steps
 
 - [x] **1.** Workflow file.
-- [ ] **2.** Cloudflare API token (dashboard > My Profile > API Tokens > Create Token, "Edit Cloudflare Workers" template, then add **Account > D1 > Edit**; limit it to this account and the `deathstalker.dev` zone). Copy the account ID from the Workers overview page.
-- [ ] **3.** GitHub: add both as repository secrets (`gh secret set CLOUDFLARE_API_TOKEN`, `gh secret set CLOUDFLARE_ACCOUNT_ID`).
-- [ ] **4.** First run: merge this PR (or "Run workflow"); the run is green and `wrangler deployments list` shows a new deployment.
-- [ ] **5.** Update `docs/project-context.md` §10 (Phase 4 deploy line).
+- [x] **2.** Cloudflare API token (dashboard > My Profile > API Tokens > Create Token, "Edit Cloudflare Workers" template, then add **Account > D1 > Edit**; limit it to this account and the `deathstalker.dev` zone). Copy the account ID from the Workers overview page.
+- [x] **3.** GitHub: add both as repository secrets (`gh secret set CLOUDFLARE_API_TOKEN`, `gh secret set CLOUDFLARE_ACCOUNT_ID`).
+- [x] **4.** First run: merge this PR (or "Run workflow"); the run is green and `wrangler deployments list` shows a new deployment.
+- [x] **5.** Update `docs/project-context.md` §10 (Phase 4 deploy line).
