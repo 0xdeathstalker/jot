@@ -540,7 +540,9 @@ function NotesApp({
 
   const topBar = {
     title: noteId ? currentNote?.title || "Untitled" : undefined,
-    online,
+    // No note open (welcome view): no dot. Alone in the empty title slot it looked stray
+    // (owner, 2026-12-16). `null` hides it but keeps its space.
+    online: noteId ? online : null,
     syncing,
     onActions: () => setActionsOpen(true),
     onNew: handleNew,
