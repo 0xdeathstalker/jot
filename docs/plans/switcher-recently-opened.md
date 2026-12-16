@@ -35,7 +35,7 @@ Notes (owner's reference screenshots):
    switch.
 2. **Order.** `readNotes`: pinned first, then `openedAt` newest first. Notes not opened since this
    change fall back to `updatedAt` (their "Opened" time reads as their last edit until opened once).
-   Start-up with no note in the URL opens `notes[0]`: now the note last opened, pinned ones first.
+   Start-up with no note in the URL opens the note last opened, pinned or not (where you left off).
 3. **Sections.** Headings "Pinned" and "Notes" (muted, small), a divider between them; a section
    with no rows is left out (no heading). Searching filters the rows and keeps the sections and
    their order (MiniSearch only decides what matches).
@@ -108,23 +108,33 @@ Branch `feat/switcher-recently-opened` (from `main`). No new packages.
 
 ### D. Check
 
-- [ ] **D1.** Open note X, then Y, then the dialog: Y "Current" on top of Notes, X "Opened just
+- [x] **D1.** Open note X, then Y, then the dialog: Y "Current" on top of Notes, X "Opened just
       now" under it.
-- [ ] **D2.** Pinned notes on top in every case; a current pinned note highlighted in Pinned.
-- [ ] **D3.** Several pinned notes, current not pinned (phone, 224px list): scrolled to the current
+- [x] **D2.** Pinned notes on top in every case; a current pinned note highlighted in Pinned.
+- [x] **D3.** Several pinned notes, current not pinned (phone, 224px list): scrolled to the current
       note with the "Notes" heading visible.
-- [ ] **D4.** Search "jo": sections kept, first match highlighted.
+- [x] **D4.** Search "jo": sections kept, first match highlighted.
 - [ ] **D5.** Row Pin / Unpin: moves section, stays highlighted. Delete own, shared, shared-with-me.
 - [ ] **D6.** Two devices (or two tabs): the order follows a switch on the other.
-- [ ] **D7.** Start-up with no note in the URL: opens the last opened note.
-- [ ] **D8.** One highlight: arrow down a few rows with the mouse resting over the list (the list
+- [x] **D7.** Start-up with no note in the URL: opens the last opened note.
+- [x] **D8.** One highlight: arrow down a few rows with the mouse resting over the list (the list
       scrolls under it): the highlight stays with the keys. Then move the mouse: the highlight
       jumps to the row under it, still only one row lit and one set of buttons. Mouse out of the
       list: highlight stays. Arrow keys again: moves from where it is.
-- [ ] **D9.** Pin from the row with the mouse, then arrow keys: one highlight, on the moved note.
+- [x] **D9.** Pin from the row with the mouse, then arrow keys: one highlight, on the moved note.
       Delete from the row: the next row takes the highlight.
 - [ ] **D10.** Phone home-screen app and desktop app: all of the above that applies (no keys on a
       phone).
+
+**D1–D4, D7–D9 checked** (2026-12-16) in headless Chromium against `pnpm dev` (playwright-core in a
+throwaway folder, not a project package): cached test user, `/api/*` and `/parties/*` blocked
+(offline, local only), five notes made through the UI, web width then phone width (393 px). All
+pass, no page errors. Two bugs found and fixed: on open, the current note was not scrolled into
+view (the scroll ran before the dialog's list mounted; now a ref on the highlighted row), and
+start-up opened the newest **pinned** note; it now opens the note last opened, pinned or not
+(owner's "where you left off"). D5: pin / unpin and own-note delete checked; shared and
+shared-with-me delete need the real server. **Not checked:** D5 shared deletes, D6 (two devices
+through the server), D10 (iPhone home-screen app, desktop app).
 
 ### E. Close
 

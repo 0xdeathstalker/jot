@@ -122,10 +122,6 @@ export function NoteSwitcher({
     results.length === 0 ? -1 : found !== -1 ? found : Math.min(active.index, results.length - 1)
   const select = (i: number) => setActive({ id: results[i]?.id ?? null, index: i })
 
-  React.useEffect(() => {
-    if (open) document.getElementById(optionId(activeIndex))?.scrollIntoView({ block: "nearest" })
-  })
-
   // Start on each open with an empty search and the current note highlighted (the first row when
   // none is open), however it was closed: app.tsx closes it too, when Ctrl/⌘+K swaps it for the
   // Action Panel.
@@ -249,6 +245,14 @@ export function NoteSwitcher({
                       <div
                         key={note.id}
                         id={optionId(i)}
+                        // Keep the highlighted row in view. A ref, not an effect: on open the list
+                        // mounts after the switcher's own render (dialog portal), so an effect
+                        // found no row and the current note stayed out of view below the pinned ones.
+                        ref={
+                          highlighted
+                            ? (row) => row?.scrollIntoView({ block: "nearest" })
+                            : undefined
+                        }
                         // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
                         role="option"
                         aria-selected={highlighted}
