@@ -38,7 +38,6 @@ import { imageFiles } from "@/editor/images"
 import { LinkBox } from "@/editor/link-box"
 import type { Notify } from "@/editor/notice"
 import { getTitleAndPreview } from "@/features/notes/note-meta"
-import { useKeyboardLift } from "@/hooks/use-keyboard-lift"
 import { useLayout } from "@/hooks/use-layout"
 import { useToolbarHidden } from "@/hooks/use-toolbar-hidden"
 import { shortcutKeys } from "@/lib/platform"
@@ -145,6 +144,8 @@ const lists: Item[] = [
 
 // The editor keeps the caret above this bar when it floats at the bottom (editor.tsx SCROLL_EDGE).
 export const TOOLBAR_ID = "note-toolbar"
+// Phone: the row under the note scroll box (app.tsx) that the editor portals this bar into.
+export const PHONE_BAR_SLOT = "phone-bar-slot"
 
 const flags = (editor: Editor, items: Item[]) => items.map((item) => item.isActive(editor))
 
@@ -182,12 +183,10 @@ export function Toolbar({
   const [hidden, setHidden] = useToolbarHidden()
   const collapsed = hidden && !inBar
 
-  // Phone (phase 9): Chrome keeps this bottom-fixed bar above the keyboard, Safari puts the
-  // keyboard over it; useKeyboardLift lifts it only when it is covered. The close-keyboard button
-  // was removed (owner, 2026-11-28): it pushed the bar past the screen width.
+  // Phone: a row under the note (PHONE_BAR_SLOT), on the keyboard because the app is as tall as
+  // the area above it (hooks/use-visible-height.ts). The close-keyboard button was removed (owner,
+  // 2026-11-28): it pushed the bar past the screen width.
   const phone = useLayout() === "phone"
-  const barRef = React.useRef<HTMLDivElement>(null)
-  useKeyboardLift(barRef, phone)
   // Counted only while collapsed: getText on every keystroke is wasted work otherwise.
   const chars = useEditorState({
     editor,
@@ -196,14 +195,12 @@ export function Toolbar({
 
   return (
     <div
-      ref={barRef}
       id={TOOLBAR_ID}
       role="toolbar"
       aria-label="Formatting"
       // As wide as its buttons, centred, sticky at the top. Compact like Raycast Notes: 28px
       // buttons, 16px icons, a 34px bar (the [&_button] rules size the Toggles, menu triggers and
-      // the link button alike). Below sm: pinned to the bottom of the window (inset-x +
-      // mx-auto centres it; left-1/2 would halve the width it may use). Phones (`phone:`, never the
+      // the link button alike). Phone: in its slot under the note, centred by mx-auto. Phones (`phone:`, never the
       // desktop app, whose window is often that narrow too) get 36px buttons and 18px
       // icons, still fine to tap. On a phone the formatting buttons scroll sideways when they do
       // not fit, and the Hide toolbar button stays fixed at the end; the desktop app still wraps
@@ -213,7 +210,7 @@ export function Toolbar({
       // Hover and pressed: the text colour at 10% / 15% over the bar. The theme's muted is almost the
       // bar's own colour in dark mode, so the usual hover:bg-muted barely showed.
       className={cn(
-        "sticky top-0 z-10 mx-auto flex w-fit max-w-full flex-wrap items-center justify-center gap-1.5 rounded-[10px] border bg-popover p-0.5 max-sm:fixed max-sm:inset-x-2 max-sm:top-auto max-sm:bottom-[max(0.5rem,env(safe-area-inset-bottom))] desktop:fixed desktop:inset-x-2 desktop:top-auto desktop:bottom-2 [&_button]:h-7 [&_button]:min-w-7 [&_button]:px-1.5 phone:[&_button]:h-9 phone:[&_button]:min-w-9 phone:[&_button]:px-1 [&_button:hover]:bg-foreground/10 [&_button[aria-pressed=true]]:bg-foreground/15 [&_svg:not([class*='size-'])]:size-4 phone:[&_svg:not([class*='size-'])]:size-[18px]",
+        "sticky top-0 z-10 mx-auto flex w-fit max-w-full flex-wrap items-center justify-center gap-1.5 rounded-[10px] border bg-popover p-0.5 desktop:fixed desktop:inset-x-2 desktop:top-auto desktop:bottom-2 [&_button]:h-7 [&_button]:min-w-7 [&_button]:px-1.5 phone:[&_button]:h-9 phone:[&_button]:min-w-9 phone:[&_button]:px-1 [&_button:hover]:bg-foreground/10 [&_button[aria-pressed=true]]:bg-foreground/15 [&_svg:not([class*='size-'])]:size-4 phone:[&_svg:not([class*='size-'])]:size-[18px]",
         inBar &&
           "static w-auto max-w-full [scrollbar-width:none] flex-nowrap justify-start overflow-x-auto",
         // Phone (owner): one row, never wrapped. `w-fit` of an unwrapped row is its full width, and

@@ -1,6 +1,7 @@
 # Plan: Phone toolbar above the keyboard in Safari
 
 Status: done, checked on the owner's iPhone in Safari and Chrome (2026-11-29)
+Superseded (2026-12-16) by docs/plans/typing-page-shift.md, Round 2: the lift hook is gone.
 
 Problem: on iPhone, Chrome keeps the bottom-fixed toolbar just above the keyboard, Safari does not
 (it stays behind the keyboard). Both use WebKit, but Chrome shrinks the page for the keyboard and

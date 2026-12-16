@@ -34,6 +34,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Editor } from "@/editor/editor"
 import { type Notice, NoticeToast } from "@/editor/notice"
+import { PHONE_BAR_SLOT } from "@/editor/toolbar"
 import { ActionPanel } from "@/features/notes/action-panel"
 import { DeletedNotesDialog } from "@/features/notes/deleted-notes-dialog"
 import type { NoteText } from "@/features/notes/note-meta"
@@ -58,6 +59,7 @@ import { useNoteId } from "@/hooks/use-note-id"
 import { useScrollFade } from "@/hooks/use-scroll-fade"
 import { useTheme } from "@/hooks/use-theme"
 import { useToolbarHidden } from "@/hooks/use-toolbar-hidden"
+import { useVisibleHeight } from "@/hooks/use-visible-height"
 import { lazyOrReload } from "@/lib/lazy"
 import { isDesktop, matchesShortcut, NEW_NOTE_KEYS } from "@/lib/platform"
 import {
@@ -263,6 +265,7 @@ function NotesApp({
   const [isDark, setDark] = useTheme()
   useScrollFade()
   const layout = useLayout()
+  useVisibleHeight(layout === "phone")
   const [toolbarHidden, setToolbarHidden] = useToolbarHidden()
 
   // Sign out: push everything to the server first. Only if something could not be synced do we ask
@@ -560,7 +563,9 @@ function NotesApp({
     // No sidebar (owner, 2026-11-28): one top bar on every platform, the note list in the switcher
     // (Ctrl/⌘+P), everything else in the Action Panel (Ctrl/⌘+K). Phase 10: the page does not
     // scroll; the top bar sits above the note's own scroll box, so the scrollbar spans the note only.
-    <div className="flex h-dvh flex-col pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
+    // Phone: as tall as the area above the keyboard (`--app-height`, hooks/use-visible-height.ts);
+    // the home-bar inset is under the keyboard while it is open.
+    <div className="flex h-[var(--app-height,100dvh)] flex-col pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] in-data-keyboard:pb-0">
       {isDesktop() ? (
         <React.Suspense fallback={<div className="h-[3.125rem] shrink-0" />}>
           <TitleBar {...topBar} />
@@ -609,9 +614,14 @@ function NotesApp({
         />
       )}
 
-      {/* The only scroll box (`relative` for the empty state). Fixed toolbars (desktop, phone) sit
-          outside it; the note's own bottom padding keeps its last lines clear of them. */}
-      <div className="relative min-h-0 flex-1 scroll-fade overflow-y-auto">
+      {/* The only scroll box. The desktop app's fixed toolbar sits outside it; the note's own
+          bottom padding keeps its last lines clear of it. `sticky` (no inset, so laid out like
+          `relative`, which the empty state needs) ends ProseMirror's scroll-into-view walk here:
+          past this box it would scroll the window, which on iOS (keyboard over the page) pans the
+          whole page on each keystroke near the top of a note (docs/plans/typing-page-shift.md).
+          Phone: no bottom fade, the line being typed sits right above the toolbar row and the fade
+          blurred it. */}
+      <div className="sticky min-h-0 flex-1 scroll-fade overflow-y-auto phone:[--scroll-fade-b-size:0px]">
         {/* Desktop: a small window, so tighter edges (the title bar sits above). */}
         <div className="mx-auto w-full max-w-3xl p-4 desktop:px-3 desktop:pt-1">
           {shareToken ? (
@@ -652,6 +662,8 @@ function NotesApp({
           )}
         </div>
       </div>
+      {/* Phone: the editor's toolbar, a row under the note, so it sits on the keyboard by layout. */}
+      <div id={PHONE_BAR_SLOT} className="shrink-0 px-2 pt-1 pb-2 empty:hidden" />
 
       <AlertDialog
         open={!!confirmDelete?.open}

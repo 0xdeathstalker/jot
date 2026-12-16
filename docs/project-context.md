@@ -379,9 +379,13 @@ Rules:
 - Inputs need **≥ 16px** font, or Safari zooms in.
 - Use `viewport-fit=cover` + `env(safe-area-inset-*)`, and set `overscroll-behavior: none`.
 - There's no share-target API and no install prompt on iOS, so show your own install hint.
-- The keyboard covers `position: fixed; bottom` bars in Safari and the PWA, not in Chrome on iOS,
-  which lifts them itself but reports the same `visualViewport`. `hooks/use-keyboard-lift.ts`
-  measures and lifts, skipping `CriOS` (`docs/plans/phone-toolbar-keyboard.md`).
+- iOS (Safari, Chrome, home-screen app) draws the keyboard over the page: `100dvh` ignores it,
+  only `visualViewport` shrinks (Android resizes, `interactive-widget`). On phone the app is sized
+  to `visualViewport.height` (`hooks/use-visible-height.ts`) and the toolbar is a row under the
+  note, not `position: fixed`. Never measure or lift fixed bars per browser instead
+  (`docs/plans/typing-page-shift.md`, replaces `phone-toolbar-keyboard.md`).
+- Never let ProseMirror scroll the window: on iOS it pans the page under the keyboard on each
+  keystroke. The note scroll box in `app.tsx` is `sticky`, which ends ProseMirror's walk there.
 
 ### Cloudflare traps
 
