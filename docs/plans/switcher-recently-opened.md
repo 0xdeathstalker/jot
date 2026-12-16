@@ -85,9 +85,9 @@ Branch `feat/switcher-recently-opened` (from `main`). No new packages.
 
 ### B. App (`app/src/app.tsx`)
 
-- [ ] **B1.** Effect on `noteId` (and the list having it): `markOpened(doc, noteId)`. Skips drafts
+- [x] **B1.** Effect on `noteId` (and the list having it): `markOpened(doc, noteId)`. Skips drafts
       (not listed yet) and a list still loading (the entry is missing, so nothing is written).
-- [ ] **B2.** Pass `onTogglePin` (`togglePin`) and `onDelete` (`handleDelete`, closing the
+- [x] **B2.** Pass `onTogglePin` (`togglePin`) and `onDelete` (`handleDelete`, closing the
       switcher first when it asks for confirmation) to `NoteSwitcher`.
 
 ### C. Search dialog (`note-switcher.tsx`, `use-note-search.ts`)

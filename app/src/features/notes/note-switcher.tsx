@@ -63,6 +63,9 @@ export function NoteSwitcher({
   open: boolean
   onOpenChange: (open: boolean) => void
   onPick: (id: string) => void
+  // Row buttons (docs/plans/switcher-recently-opened.md). Delete may ask first (shared notes).
+  onTogglePin: (id: string) => void
+  onDelete: (id: string) => void
 }) {
   const [query, setQuery] = React.useState("")
   const [active, setActive] = React.useState(0)

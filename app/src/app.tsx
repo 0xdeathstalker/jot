@@ -64,6 +64,7 @@ import { lazyOrReload } from "@/lib/lazy"
 import { isDesktop, matchesShortcut, NEW_NOTE_KEYS } from "@/lib/platform"
 import {
   createNote,
+  markOpened,
   markShared,
   softDelete,
   softDeleteAll,
@@ -218,6 +219,15 @@ function NotesApp({
   React.useEffect(() => {
     if (!noteId && newestId && !shareToken) openNote(newestId, { replace: true })
   }, [noteId, newestId, shareToken, openNote])
+
+  // The open note was opened now: the list goes by last opened (docs/plans/switcher-recently-opened.md).
+  // Runs on every open (switcher, start-up, link, back/forward) and once the list has the note: a
+  // draft is not listed until its first edit, and a list still loading has no entry to write to
+  // (markOpened never creates one).
+  const listed = !!currentNote
+  React.useEffect(() => {
+    if (noteId && listed) markOpened(doc, noteId)
+  }, [doc, noteId, listed])
 
   // The link page is finished: show the note, and stop treating this visit as a link visit (the
   // address bar already changed, but this page was opened with the token, so forget it here too).
@@ -597,6 +607,13 @@ function NotesApp({
         open={switcherOpen}
         onOpenChange={setSwitcherOpen}
         onPick={openPicked}
+        onTogglePin={(id) => togglePin(doc, id)}
+        onDelete={(id) => {
+          // Shared notes ask first (AlertDialog): close the switcher so the two do not stack.
+          const note = notes.find((n) => n.id === id)
+          if (note?.role || note?.shared) setSwitcherOpen(false)
+          handleDelete(id)
+        }}
       />
       {hotkeyOpen && (
         <React.Suspense>
