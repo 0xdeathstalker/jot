@@ -64,6 +64,8 @@ import { lazyOrReload } from "@/lib/lazy"
 import { isDesktop, matchesShortcut, NEW_NOTE_KEYS } from "@/lib/platform"
 import {
   createNote,
+  lastOpened,
+  markOpened,
   markShared,
   softDelete,
   softDeleteAll,
@@ -71,6 +73,7 @@ import {
   updateMeta,
   useNoteDeleted,
   useNotes,
+  type Note,
 } from "@/sync/index-doc"
 import { deleteLocalNote, requestDurableStorage } from "@/sync/local-data"
 import { syncAllLocalData, useIndexSession, useSyncStatus } from "@/sync/provider"
@@ -212,12 +215,25 @@ function NotesApp({
     if (synced) void restoreOwned(doc)
   }, [doc, synced])
 
-  // No ?note= in the URL: open the newest note once the list is known.
-  // (Not while a share link is being opened: that page replaces the URL with the shared note.)
-  const newestId = notes[0]?.id
+  // No ?note= in the URL: open the note last opened (pinned or not: where you left off) once the
+  // list is known. (Not while a share link is being opened: that page replaces the URL with the
+  // shared note.)
+  const lastId = notes.reduce<Note | undefined>(
+    (last, note) => (!last || lastOpened(note) > lastOpened(last) ? note : last),
+    undefined,
+  )?.id
   React.useEffect(() => {
-    if (!noteId && newestId && !shareToken) openNote(newestId, { replace: true })
-  }, [noteId, newestId, shareToken, openNote])
+    if (!noteId && lastId && !shareToken) openNote(lastId, { replace: true })
+  }, [noteId, lastId, shareToken, openNote])
+
+  // The open note was opened now: the list goes by last opened (docs/plans/switcher-recently-opened.md).
+  // Runs on every open (switcher, start-up, link, back/forward) and once the list has the note: a
+  // draft is not listed until its first edit, and a list still loading has no entry to write to
+  // (markOpened never creates one).
+  const listed = !!currentNote
+  React.useEffect(() => {
+    if (noteId && listed) markOpened(doc, noteId)
+  }, [doc, noteId, listed])
 
   // The link page is finished: show the note, and stop treating this visit as a link visit (the
   // address bar already changed, but this page was opened with the token, so forget it here too).
@@ -597,6 +613,13 @@ function NotesApp({
         open={switcherOpen}
         onOpenChange={setSwitcherOpen}
         onPick={openPicked}
+        onTogglePin={(id) => togglePin(doc, id)}
+        onDelete={(id) => {
+          // Shared notes ask first (AlertDialog): close the switcher so the two do not stack.
+          const note = notes.find((n) => n.id === id)
+          if (note?.role || note?.shared) setSwitcherOpen(false)
+          handleDelete(id)
+        }}
       />
       {hotkeyOpen && (
         <React.Suspense>

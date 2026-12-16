@@ -29,3 +29,6 @@ dist-ssr
 !.dev.vars.example
 .env*
 !.env.example
+
+# Design mockups: local only, never committed (owner, 2026-12-16)
+mockup/
