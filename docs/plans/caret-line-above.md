@@ -1,6 +1,7 @@
 # Plan: Keep one line visible above the caret
 
-Status: planned, waiting for the owner's go-ahead
+Status: done in code, waiting for the owner's phone and desktop check. Top edge only (owner,
+2026-12-16): the bottom margin stays as it is.
 
 Problem: deleting lines (Backspace up through a note) moves the caret up, and ProseMirror scrolls
 the note only until the caret's line touches the top of the note box (5px margin). The line being

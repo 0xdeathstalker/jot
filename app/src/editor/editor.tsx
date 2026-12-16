@@ -40,8 +40,11 @@ const META_DEBOUNCE_MS = 500
 // window's bottom edge, behind the bar: count everything below the bar's top as off-screen, plus a
 // gap, so the line being typed stays in view (docs/plans/caret-above-toolbar.md). Phone and web:
 // the bar is not fixed (a row under the note, or in the top bar), the note box ends above it.
+// Top: one line kept visible above the caret (a 24px body line + the 0.4em block gap, room for an
+// h2), so Backspace up a note does not leave the caret line under the top bar
+// (docs/plans/caret-line-above.md). The first line needs no case: the box stops at scrollTop 0.
 const SCROLL_EDGE = {
-  top: 5,
+  top: 44,
   left: 5,
   right: 5,
   get bottom() {
