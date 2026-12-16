@@ -12,6 +12,9 @@ export type NoteMeta = {
   chars?: number // characters in the note, line breaks left out; absent until the note's next edit
   createdAt: number
   updatedAt: number
+  // Last opened, on any device: orders the list (docs/plans/switcher-recently-opened.md). Absent on
+  // notes not opened since it existed: they go by updatedAt until then.
+  openedAt?: number
   pinned: boolean
   deleted: boolean
   deletedAt?: number // when it was soft-deleted (Recently Deleted); absent on notes deleted before it existed
@@ -38,6 +41,7 @@ export function createNote(doc: Doc, id: string = crypto.randomUUID()): string {
     preview: "",
     createdAt: now,
     updatedAt: now,
+    openedAt: now, // a draft's first edit: it is the open note
     pinned: false,
     deleted: false,
   }
@@ -147,6 +151,14 @@ export function updateMeta(doc: Doc, id: string, next: NoteText) {
   })
 }
 
+// The note was opened (here or on another device: the list syncs). Only for an entry that exists
+// and is not deleted: never creates one, which could replace the real entry while the list is still
+// loading (blank-notes.md).
+export function markOpened(doc: Doc, id: string) {
+  const note = getNotes(doc).get(id)
+  if (note && !note.get("deleted")) note.set("openedAt", Date.now())
+}
+
 export function togglePin(doc: Doc, id: string) {
   const note = getNotes(doc).get(id)
   if (note) note.set("pinned", !note.get("pinned"))
@@ -190,6 +202,7 @@ function readNote(note: YMap<unknown>, id: string): Note {
     chars: note.get("chars") as number | undefined,
     createdAt: (note.get("createdAt") as number) ?? 0,
     updatedAt: (note.get("updatedAt") as number) ?? 0,
+    openedAt: note.get("openedAt") as number | undefined,
     pinned: !!note.get("pinned"),
     deleted: !!note.get("deleted"),
     deletedAt: note.get("deletedAt") as number | undefined,
@@ -199,13 +212,16 @@ function readNote(note: YMap<unknown>, id: string): Note {
   }
 }
 
-// Pinned first, then newest. Soft-deleted notes are left out.
+// When a note was last opened, or its last edit if not opened since `openedAt` existed.
+export const lastOpened = (note: Note) => note.openedAt ?? note.updatedAt
+
+// Pinned first, then last opened. Soft-deleted notes are left out.
 function readNotes(notes: NotesMap): Note[] {
   const list: Note[] = []
   notes.forEach((note, id) => {
     if (!note.get("deleted")) list.push(readNote(note, id))
   })
-  return list.sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt - a.updatedAt)
+  return list.sort((a, b) => Number(b.pinned) - Number(a.pinned) || lastOpened(b) - lastOpened(a))
 }
 
 // Recently Deleted: our own deleted notes, last deleted first (notes deleted before `deletedAt`

@@ -1,6 +1,6 @@
 # Plan: Search dialog ordered by last opened, with sections and row actions
 
-Status: design settled (mockup A, `mockup/switcher.html`), waiting for the owner's go-ahead
+Status: in progress (owner approved, 2026-12-16). Design: mockup A (`mockup/switcher.html`, local only)
 
 Problem: the search dialog (Ctrl/⌘+P, `note-switcher.tsx`) orders notes by last **edit**. Opening a
 note does not move it, so the current note can sit below a note edited earlier, and the highlight
@@ -78,10 +78,10 @@ Branch `feat/switcher-recently-opened` (from `main`). No new packages.
 
 ### A. Last opened (data)
 
-- [ ] **A1.** `app/src/sync/index-doc.ts`: `openedAt?: number` in `NoteMeta`, read in `readNote`.
-- [ ] **A2.** `markOpened(doc, id)`: sets `openedAt` to now, only if the entry exists and is not
+- [x] **A1.** `app/src/sync/index-doc.ts`: `openedAt?: number` in `NoteMeta`, read in `readNote`.
+- [x] **A2.** `markOpened(doc, id)`: sets `openedAt` to now, only if the entry exists and is not
       deleted. `createNote` sets `openedAt` too (a draft's first edit).
-- [ ] **A3.** `readNotes` order: pinned first, then `openedAt ?? updatedAt`, newest first.
+- [x] **A3.** `readNotes` order: pinned first, then `openedAt ?? updatedAt`, newest first.
 
 ### B. App (`app/src/app.tsx`)
 
