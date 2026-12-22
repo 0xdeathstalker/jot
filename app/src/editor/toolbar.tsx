@@ -142,10 +142,11 @@ const lists: Item[] = [
   },
 ]
 
-// The editor keeps the caret above this bar when it floats at the bottom (editor.tsx SCROLL_EDGE).
+// The editor keeps the caret above this bar when it floats over the note (editor.tsx SCROLL_EDGE).
 export const TOOLBAR_ID = "note-toolbar"
-// Phone: the row under the note scroll box (app.tsx) that the editor portals this bar into.
-export const PHONE_BAR_SLOT = "phone-bar-slot"
+// Under the note's scroll box (app.tsx): the editor portals this bar into it on every platform
+// (docs/plans/web-bottom-toolbar.md).
+export const BAR_SLOT = "note-bar-slot"
 
 const flags = (editor: Editor, items: Item[]) => items.map((item) => item.isActive(editor))
 
@@ -156,14 +157,11 @@ export function Toolbar({
   disabled = false,
   notify,
   onPickImages,
-  inBar = false,
 }: {
   editor: Editor
   disabled?: boolean
   notify: Notify
   onPickImages: (files: File[]) => void
-  // Web layout: inside the top bar (editor.tsx portals it there): no frame of its own, one line.
-  inBar?: boolean
 }) {
   // Tiptap v3 does not re-render React on every transaction: subscribe to the active flags.
   const active = useEditorState({
@@ -179,11 +177,9 @@ export function Toolbar({
     }),
   })
   const activeList = lists[active.lists.indexOf(true)]
-  // Phone and desktop can hide it; web keeps it in the top bar.
-  const [hidden, setHidden] = useToolbarHidden()
-  const collapsed = hidden && !inBar
+  const [collapsed, setHidden] = useToolbarHidden()
 
-  // Phone: a row under the note (PHONE_BAR_SLOT), on the keyboard because the app is as tall as
+  // Phone: a row under the note (BAR_SLOT), on the keyboard because the app is as tall as
   // the area above it (hooks/use-visible-height.ts). The close-keyboard button was removed (owner,
   // 2026-11-28): it pushed the bar past the screen width.
   const phone = useLayout() === "phone"
@@ -198,25 +194,22 @@ export function Toolbar({
       id={TOOLBAR_ID}
       role="toolbar"
       aria-label="Formatting"
-      // As wide as its buttons, centred, sticky at the top. Compact like Raycast Notes: 28px
+      // As wide as its buttons, centred. Compact like Raycast Notes: 28px
       // buttons, 16px icons, a 34px bar (the [&_button] rules size the Toggles, menu triggers and
       // the link button alike). Phone: in its slot under the note, centred by mx-auto. Phones (`phone:`, never the
       // desktop app, whose window is often that narrow too) get 36px buttons and 18px
       // icons, still fine to tap. On a phone the formatting buttons scroll sideways when they do
       // not fit, and the Hide toolbar button stays fixed at the end; the desktop app still wraps
       // it (centred), as a mouse wheel cannot scroll sideways.
-      // Desktop app: always at the bottom of the window, like Raycast Notes. Web: inside the top
-      // bar (`inBar`), same frame; a narrow bar scrolls it sideways rather than wrapping it.
+      // Web and desktop app: floats over the bottom of the note, like Raycast Notes.
       // Hover and pressed: the text colour at 10% / 15% over the bar. The theme's muted is almost the
       // bar's own colour in dark mode, so the usual hover:bg-muted barely showed.
       className={cn(
-        "sticky top-0 z-10 mx-auto flex w-fit max-w-full flex-wrap items-center justify-center gap-1.5 rounded-[10px] border bg-popover p-0.5 desktop:fixed desktop:inset-x-2 desktop:top-auto desktop:bottom-2 [&_button]:h-7 [&_button]:min-w-7 [&_button]:px-1.5 phone:[&_button]:h-9 phone:[&_button]:min-w-9 phone:[&_button]:px-1 [&_button:hover]:bg-foreground/10 [&_button[aria-pressed=true]]:bg-foreground/15 [&_svg:not([class*='size-'])]:size-4 phone:[&_svg:not([class*='size-'])]:size-[18px]",
-        inBar &&
-          "static w-auto max-w-full [scrollbar-width:none] flex-nowrap justify-start overflow-x-auto",
+        "z-10 mx-auto flex w-fit max-w-full flex-wrap items-center justify-center gap-1.5 rounded-[10px] border bg-popover p-0.5 [&_button]:h-7 [&_button]:min-w-7 [&_button]:px-1.5 phone:[&_button]:h-9 phone:[&_button]:min-w-9 phone:[&_button]:px-1 [&_button:hover]:bg-foreground/10 [&_button[aria-pressed=true]]:bg-foreground/15 [&_svg:not([class*='size-'])]:size-4 phone:[&_svg:not([class*='size-'])]:size-[18px]",
         // Phone (owner): one row, never wrapped. `w-fit` of an unwrapped row is its full width, and
         // max-w-full is the whole screen, not less the inset-x-2 margins: cap it at the screen
         // less those 1rem, or it runs off the right edge. The scrolling happens inside (below).
-        phone && "max-w-[calc(100vw-1rem)] flex-nowrap",
+        phone ? "max-w-[calc(100vw-1rem)] flex-nowrap" : "absolute inset-x-2 bottom-2",
       )}
     >
       {collapsed ? (
@@ -299,22 +292,20 @@ export function Toolbar({
               />
             </Group>
           </div>
-          {!inBar && (
-            <Group>
-              <ShortcutTooltip label="Hide toolbar">
-                <button
-                  type="button"
-                  aria-label="Hide toolbar"
-                  className={toggleVariants({ size: "sm" })}
-                  onClick={() => setHidden(true)}
-                >
-                  <span className="grid size-4 place-items-center rounded-full bg-muted-foreground/25">
-                    <HugeiconsIcon icon={Cancel01Icon} className="size-2.5" strokeWidth={2.5} />
-                  </span>
-                </button>
-              </ShortcutTooltip>
-            </Group>
-          )}
+          <Group>
+            <ShortcutTooltip label="Hide toolbar">
+              <button
+                type="button"
+                aria-label="Hide toolbar"
+                className={toggleVariants({ size: "sm" })}
+                onClick={() => setHidden(true)}
+              >
+                <span className="grid size-4 place-items-center rounded-full bg-muted-foreground/25">
+                  <HugeiconsIcon icon={Cancel01Icon} className="size-2.5" strokeWidth={2.5} />
+                </span>
+              </button>
+            </ShortcutTooltip>
+          </Group>
         </>
       )}
     </div>

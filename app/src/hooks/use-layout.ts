@@ -5,7 +5,7 @@ import { isDesktop } from "@/lib/platform"
 // The three layouts (docs/plans/action-panel.md, "Layout modes"):
 // - desktop: the Tauri app, any width. Title in the top bar, toolbar at the bottom.
 // - phone: under 640px (Tailwind `sm`). Title in the top bar, toolbar at the bottom.
-// - web: 640px or wider, outside the desktop app. Toolbar in the top bar, no title.
+// - web: 640px or wider, outside the desktop app. Same as desktop (docs/plans/web-bottom-toolbar.md).
 export type Layout = "desktop" | "phone" | "web"
 
 const WIDE = "(min-width: 40rem)"

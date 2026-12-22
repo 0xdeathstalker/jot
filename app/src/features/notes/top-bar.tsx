@@ -106,8 +106,7 @@ export function TopBar({
   onSearch: () => void
   children?: React.ReactNode
 }) {
-  const layout = useLayout()
-  const phone = layout === "phone"
+  const phone = useLayout() === "phone"
 
   return (
     <div
@@ -153,25 +152,14 @@ export function TopBar({
         </TooltipProvider>
       )}
       {/* Same inset on both sides, so it stays centred: inset-x-32 clears three buttons on the
-          left, inset-x-14 one button on each side (phone).
-          Web: the editor puts its formatting toolbar here instead of the title (editor.tsx), so
-          the dot sits after the buttons and "Syncing…" is a toast (app.tsx). Elsewhere the dot
-          leads the title, and "Syncing…" takes the title's place while catching up. */}
-      {layout === "web" ? (
-        <>
-          <span className="px-1.5">
-            <SyncDot online={online} syncing={syncing} />
-          </span>
-          <div id="top-bar-centre" className="absolute inset-x-32 flex justify-center" />
-        </>
-      ) : (
-        <span
-          className={`pointer-events-none absolute flex items-center justify-center gap-2 text-sm text-muted-foreground ${phone ? "inset-x-14" : "inset-x-32"}`}
-        >
-          <SyncDot online={online} syncing={syncing} />
-          <span className="truncate">{syncing ? "Syncing…" : title}</span>
-        </span>
-      )}
+          left, inset-x-14 one button on each side (phone). The dot leads the title, and "Syncing…"
+          takes the title's place while catching up. */}
+      <span
+        className={`pointer-events-none absolute flex items-center justify-center gap-2 text-sm text-muted-foreground ${phone ? "inset-x-14" : "inset-x-32"}`}
+      >
+        <SyncDot online={online} syncing={syncing} />
+        <span className="truncate">{syncing ? "Syncing…" : title}</span>
+      </span>
       <div data-tauri-drag-region className="h-full flex-1" />
       {phone && (
         <div className={FRAME}>

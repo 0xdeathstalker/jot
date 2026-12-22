@@ -24,7 +24,7 @@ import {
 import { MarkdownPaste } from "@/editor/markdown"
 import { type Notice, NoticeToast } from "@/editor/notice"
 import { TaskItem } from "@/editor/task-item"
-import { PHONE_BAR_SLOT, Toolbar, TOOLBAR_ID } from "@/editor/toolbar"
+import { BAR_SLOT, Toolbar, TOOLBAR_ID } from "@/editor/toolbar"
 import { TrailingNode } from "@/editor/trailing-node"
 import { getTitleAndPreview, type NoteText } from "@/features/notes/note-meta"
 import type { CaretUser } from "@/features/sharing/caret-user"
@@ -36,10 +36,10 @@ import { stopSyncing, useNoteSession } from "@/sync/provider"
 
 const META_DEBOUNCE_MS = 500
 
-// Desktop app: the toolbar floats over the bottom of the note. ProseMirror keeps the caret above the
-// window's bottom edge, behind the bar: count everything below the bar's top as off-screen, plus a
-// gap, so the line being typed stays in view (docs/plans/caret-above-toolbar.md). Phone and web:
-// the bar is not fixed (a row under the note, or in the top bar), the note box ends above it.
+// Web and desktop app: the toolbar floats over the bottom of the note's scroll box, 8px up. ProseMirror
+// keeps the caret above the box's bottom edge, behind the bar: count the bar as off-screen, plus a
+// gap, so the line being typed stays in view (docs/plans/caret-above-toolbar.md). Phone: the bar is
+// a row under the note, the note box ends above it.
 // Top: one line kept visible above the caret (a 24px body line + the 0.4em block gap, room for an
 // h2), so Backspace up a note does not leave the caret line under the top bar
 // (docs/plans/caret-line-above.md). The first line needs no case: the box stops at scrollTop 0.
@@ -49,8 +49,8 @@ const SCROLL_EDGE = {
   right: 5,
   get bottom() {
     const bar = document.getElementById(TOOLBAR_ID)
-    if (!bar || getComputedStyle(bar).position !== "fixed") return 5
-    return Math.max(0, document.documentElement.clientHeight - bar.getBoundingClientRect().top) + 16
+    if (!bar || getComputedStyle(bar).position !== "absolute") return 5
+    return bar.offsetHeight + 8 + 16
   },
 }
 
@@ -289,24 +289,18 @@ export function Editor({
       editor.commands.setNode("heading", { level: 2 })
   }, [editor, startWithHeading, loaded])
 
-  // Web layout: the toolbar sits in the top bar's centre slot (features/notes/top-bar.tsx renders
-  // it only then). Looked up after mount, when the bar is in the page; until it is found (or on a
-  // page without the bar) the toolbar stays inline above the note.
   const layout = useLayout()
+  // The toolbar lives outside the note's scroll box (app.tsx), so it never scrolls with the note. The
+  // slot is a DOM node another component commits: it can only be read after commit. A layout effect,
+  // so the bar is there on the first paint.
   const [barSlot, setBarSlot] = React.useState<HTMLElement | null>(null)
-  // Phone: a row under the note (app.tsx), so it sits on the keyboard by layout.
-  React.useEffect(() => {
-    const slot = { web: "top-bar-centre", phone: PHONE_BAR_SLOT, desktop: null }[layout]
-    // The slot is a DOM node another component commits: it can only be read after commit.
-    // oxlint-disable-next-line react/set-state-in-effect
-    setBarSlot(slot ? document.getElementById(slot) : null)
-  }, [layout])
+  React.useLayoutEffect(() => setBarSlot(document.getElementById(BAR_SLOT)), [])
 
-  // Phone: the keyboard opening shrinks the note box (hooks/use-visible-height.ts) after the caret
-  // was placed: bring the caret back into view once the new height is laid out.
+  // Phone and tablet: the keyboard opening shrinks the note box (hooks/use-visible-height.ts) after
+  // the caret was placed: bring the caret back into view once the new height is laid out.
   React.useEffect(() => {
     const vv = window.visualViewport
-    if (!editor || layout !== "phone" || !vv) return
+    if (!editor || layout === "desktop" || !vv) return
     let frame = 0
     const onResize = () => {
       cancelAnimationFrame(frame)
@@ -321,10 +315,6 @@ export function Editor({
     }
   }, [editor, layout])
 
-  // Desktop: the bar is fixed to the bottom of the window, but rendered in <body>, outside the
-  // note's scroll box, so it never scrolls with the note.
-  const portalTo = barSlot ?? (layout === "desktop" ? document.body : null)
-
   if (lost) return <NoAccess onRemove={() => onRemoveLost?.()} />
 
   // The provider: once one toolbar tooltip shows, the next button's opens at once.
@@ -335,7 +325,6 @@ export function Editor({
         disabled={readOnly || outdated}
         notify={setNotice}
         onPickImages={(files) => void insertImageFiles(editor.view, doc, files, setNotice)}
-        inBar={layout === "web" && !!barSlot}
       />
     </TooltipProvider>
   )
@@ -358,7 +347,7 @@ export function Editor({
           </p>
         )
       )}
-      {portalTo ? createPortal(toolbar, portalTo) : toolbar}
+      {barSlot && createPortal(toolbar, barSlot)}
       <EditorContent editor={editor} />
       <NoticeToast notice={notice} onClose={clearNotice} />
     </>

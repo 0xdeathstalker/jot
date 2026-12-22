@@ -1,6 +1,6 @@
 import * as React from "react"
 
-// Whether the formatting toolbar is hidden (phone and desktop layouts). Remembered on this device
+// Whether the formatting toolbar is hidden. Remembered on this device
 // (owner, 2026-11-28); every editor, the Action Panel row and other tabs agree.
 const KEY = "jot-toolbar-hidden"
 

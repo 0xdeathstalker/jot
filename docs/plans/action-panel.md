@@ -686,7 +686,7 @@ out at 1px. Then (owner, reference image: smaller gap, more polished): back to t
 background with a 2px gap: a 10px square, always centred, corners concentric at 2px.
 
 Check: tick and untick with the mouse, a tap, and Space on a focused box. Ticked items stay muted
-and struck through.
+and struck through. (Strikethrough removed 2026-12-22, owner: ticked text is only faded.)
 
 ### Phase 14: Docs
 
