@@ -15,6 +15,8 @@ import {
   TextFontIcon,
   UserAdd01Icon,
   UserCircleIcon,
+  ViewIcon,
+  ViewOffIcon,
 } from "@hugeicons/core-free-icons"
 import * as React from "react"
 
@@ -37,6 +39,7 @@ import { type Notice, NoticeToast } from "@/editor/notice"
 import { PHONE_BAR_SLOT } from "@/editor/toolbar"
 import { ActionPanel } from "@/features/notes/action-panel"
 import { DeletedNotesDialog } from "@/features/notes/deleted-notes-dialog"
+import { HiddenNotesDialog } from "@/features/notes/hidden-notes-dialog"
 import type { NoteText } from "@/features/notes/note-meta"
 import { NoteSwitcher } from "@/features/notes/note-switcher"
 import { TopBar } from "@/features/notes/top-bar"
@@ -69,6 +72,7 @@ import {
   markShared,
   softDelete,
   softDeleteAll,
+  toggleHidden,
   togglePin,
   updateMeta,
   useNoteDeleted,
@@ -116,6 +120,9 @@ function NotesApp({
   // The dot and "Syncing…" after time away (docs/plans/sync-status.md).
   const { online, syncing } = useSyncStatus()
   const notes = useNotes(doc)
+  // What the list shows (docs/plans/hidden-notes.md). `notes` keeps the hidden ones: the open note,
+  // its role and the delete handlers are looked up there.
+  const visibleNotes = React.useMemo(() => notes.filter((note) => !note.hidden), [notes])
   const { noteId, openNote } = useNoteId()
   const currentNote = notes.find((note) => note.id === noteId)
   // Welcome view on a device with no notes yet, before the server's list arrives: a line says the
@@ -215,10 +222,10 @@ function NotesApp({
     if (synced) void restoreOwned(doc)
   }, [doc, synced])
 
-  // No ?note= in the URL: open the note last opened (pinned or not: where you left off) once the
-  // list is known. (Not while a share link is being opened: that page replaces the URL with the
-  // shared note.)
-  const lastId = notes.reduce<Note | undefined>(
+  // No ?note= in the URL: open the note last opened (pinned or not: where you left off; never a
+  // hidden one) once the list is known. (Not while a share link is being opened: that page replaces
+  // the URL with the shared note.)
+  const lastId = visibleNotes.reduce<Note | undefined>(
     (last, note) => (!last || lastOpened(note) > lastOpened(last) ? note : last),
     undefined,
   )?.id
@@ -284,11 +291,12 @@ function NotesApp({
   const [actionsOpen, setActionsOpen] = React.useState(false)
   const [hotkeyOpen, setHotkeyOpen] = React.useState(false)
   const [deletedOpen, setDeletedOpen] = React.useState(false)
+  const [hiddenOpen, setHiddenOpen] = React.useState(false)
   const [openLinkOpen, setOpenLinkOpen] = React.useState(false)
   const [accountOpen, setAccountOpen] = React.useState(false)
   // Kept after closing (open: false) so the count does not change during the close animation.
   const [deleteAll, setDeleteAll] = React.useState<{ count: number; open: boolean } | null>(null)
-  const deletableIds = notes
+  const deletableIds = visibleNotes
     .filter((note) => !note.role && !note.shared && !note.noAccess)
     .map((note) => note.id)
   const [inviteOpen, setInviteOpen] = React.useState(false)
@@ -405,7 +413,17 @@ function NotesApp({
     setNotice({ title: "Note deleted" })
   }
 
-  // A note picked in the switcher or restored from Recently Deleted: open it with the caret in it.
+  // Hide from the list, or show again. Hiding the open note leaves it, like a delete: the "last
+  // opened" effect opens the next one. Only here: another device with it open keeps it open.
+  const handleToggleHidden = (id: string) => {
+    const hiding = !notes.find((n) => n.id === id)?.hidden
+    toggleHidden(doc, id)
+    if (hiding && id === noteId) openNote(null, { replace: true })
+    setNotice({ title: hiding ? "Note hidden" : "Note unhidden" })
+  }
+
+  // A note picked in the switcher or in Hidden notes, or restored from Recently Deleted: open it with
+  // the caret in it.
   const openPicked = (id: string) => {
     openNote(id)
     setPickedId(id)
@@ -443,6 +461,14 @@ function NotesApp({
       group: 1,
       hidden: !currentNote,
       run: () => noteId && noteActions.onTogglePin(noteId),
+    },
+    {
+      id: "hide",
+      label: currentNote?.hidden ? "Unhide Note" : "Hide Note",
+      icon: currentNote?.hidden ? ViewIcon : ViewOffIcon,
+      group: 1,
+      hidden: !currentNote,
+      run: () => noteId && handleToggleHidden(noteId),
     },
     {
       id: "share",
@@ -519,6 +545,14 @@ function NotesApp({
       run: () => setInviteOpen(true),
     },
     {
+      id: "hidden-notes",
+      label: "Show Hidden Notes",
+      icon: ViewIcon,
+      group: 3,
+      dialog: true,
+      run: () => setHiddenOpen(true),
+    },
+    {
       id: "deleted",
       label: "Show Recently Deleted Notes",
       icon: RestoreBinIcon,
@@ -580,8 +614,9 @@ function NotesApp({
     onSearch: () => setSwitcherOpen(true),
   }
 
-  // Delete All: only notes you own and have not shared. Shared ones need the server and their own
-  // confirm (handleDelete), so they stay. Everything deleted can come back from Recently Deleted.
+  // Delete All: only notes you own and have not shared, and not hidden ones (not in the list). Shared
+  // ones need the server and their own confirm (handleDelete), so they stay. Everything deleted can
+  // come back from Recently Deleted.
   const handleDeleteAll = () => {
     for (const id of deletableIds) deletedHere.current.add(id)
     softDeleteAll(doc, deletableIds)
@@ -608,12 +643,13 @@ function NotesApp({
       )}
       <ActionPanel actions={actions} open={actionsOpen} onOpenChange={setActionsOpen} />
       <NoteSwitcher
-        notes={notes}
+        notes={visibleNotes}
         activeId={noteId}
         open={switcherOpen}
         onOpenChange={setSwitcherOpen}
         onPick={openPicked}
         onTogglePin={(id) => togglePin(doc, id)}
+        onHide={handleToggleHidden}
         onDelete={(id) => {
           // Shared notes ask first (AlertDialog): close the switcher so the two do not stack.
           const note = notes.find((n) => n.id === id)
@@ -628,6 +664,15 @@ function NotesApp({
       )}
       {deletedOpen && (
         <DeletedNotesDialog doc={doc} onOpenChange={setDeletedOpen} onRestored={openPicked} />
+      )}
+      {hiddenOpen && (
+        <HiddenNotesDialog
+          notes={notes.filter((note) => note.hidden)}
+          onOpenChange={setHiddenOpen}
+          onPick={openPicked}
+          // No toast: the row leaves the dialog, and a toast would cover the next ones.
+          onUnhide={(id) => toggleHidden(doc, id)}
+        />
       )}
       <InviteDialog info={joinInfo} open={inviteOpen} onOpenChange={setInviteOpen} />
       {/* Mounted only while open, so each open starts with an empty box. */}

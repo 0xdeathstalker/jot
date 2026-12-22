@@ -1,4 +1,4 @@
-import { Delete02Icon, PinIcon, PinOffIcon } from "@hugeicons/core-free-icons"
+import { Delete02Icon, PinIcon, PinOffIcon, ViewOffIcon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react"
 import { cn } from "cn"
 import * as React from "react"
@@ -49,8 +49,8 @@ function NoteRowText({ note, current }: { note: Note; current: boolean }) {
   )
 }
 
-// Pin / Delete on the highlighted row. Never focusable, and a press keeps focus in the search input
-// (`mousedown` default prevented): no second focus ring, no second highlighted row. Does not open
+// Pin / Hide / Delete on the highlighted row. Never focusable, and a press keeps focus in the search
+// input (`mousedown` default prevented): no second focus ring, no second highlighted row. Does not open
 // the note (the row's click does).
 function RowButton({
   label,
@@ -82,12 +82,14 @@ function RowButton({
 
 // Ctrl/⌘+P: the note list (docs/plans/switcher-recently-opened.md). Pinned, then Notes, each by last
 // opened; searching filters them and keeps the sections. Opens on the current note. Jump to a note
-// by typing (app.tsx opens it); arrows move, Enter opens. The highlighted row has Pin and Delete.
+// by typing (app.tsx opens it); arrows move, Enter opens. The highlighted row has Pin, Hide and
+// Delete; hidden notes are not listed (app.tsx leaves them out).
 // A combobox: focus stays in the input, the list follows aria-activedescendant.
 //
 // One highlight, always: `active` is the only source of the row background and the buttons (rows
 // have no :hover style). It holds the note's id, so a pin (the row moves section) keeps it on the
-// same note; the index is the fallback when that note is gone (deleted: the next row takes it).
+// same note; the index is the fallback when that note is gone (deleted, hidden: the next row takes
+// it).
 // The mouse takes it only when the pointer really moves: arrow keys scroll rows under a still
 // pointer, and the hover events that causes must not steal it from the keyboard.
 export function NoteSwitcher({
@@ -97,6 +99,7 @@ export function NoteSwitcher({
   onOpenChange,
   onPick,
   onTogglePin,
+  onHide,
   onDelete,
 }: {
   notes: Note[]
@@ -106,6 +109,7 @@ export function NoteSwitcher({
   onPick: (id: string) => void
   // Row buttons. Delete may ask first (shared notes).
   onTogglePin: (id: string) => void
+  onHide: (id: string) => void
   onDelete: (id: string) => void
 }) {
   const [query, setQuery] = React.useState("")
@@ -274,6 +278,11 @@ export function NoteSwitcher({
                               label={note.pinned ? "Unpin" : "Pin"}
                               icon={note.pinned ? PinOffIcon : PinIcon}
                               onClick={() => onTogglePin(note.id)}
+                            />
+                            <RowButton
+                              label="Hide"
+                              icon={ViewOffIcon}
+                              onClick={() => onHide(note.id)}
                             />
                             <RowButton
                               label={note.noAccess ? "Remove" : note.role ? "Leave" : "Delete"}

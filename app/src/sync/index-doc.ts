@@ -19,6 +19,7 @@ export type NoteMeta = {
   deleted: boolean
   deletedAt?: number // when it was soft-deleted (Recently Deleted); absent on notes deleted before it existed
   empty?: boolean // soft-deleted because it was left empty (blank-notes.md E4): hidden from Recently Deleted
+  hidden?: boolean // kept out of the note list and its search (docs/plans/hidden-notes.md); not privacy
   // Sharing (Phase 6). UI hints only: the server decides access from D1.
   role?: SharedRole // set when someone else owns the note; absent means you own it
   shared?: boolean // you own it and have made a share link
@@ -56,6 +57,9 @@ export function addSharedNote(doc: Doc, id: string, role: SharedRole) {
   const existing = getNotes(doc).get(id)
   if (existing) {
     doc.transact(() => {
+      // Coming back to the list, so show it there. A hidden note we still have stays hidden.
+      if (existing.get("hidden") && (existing.get("deleted") || existing.get("noAccess")))
+        existing.set("hidden", false)
       existing.set("deleted", false)
       existing.set("role", role)
       existing.set("noAccess", false)
@@ -164,6 +168,13 @@ export function togglePin(doc: Doc, id: string) {
   if (note) note.set("pinned", !note.get("pinned"))
 }
 
+// Hide from the note list, or show again (docs/plans/hidden-notes.md). `pinned` is kept, so the note
+// comes back to its section. Only our own list: never anyone's access to a shared note.
+export function toggleHidden(doc: Doc, id: string) {
+  const note = getNotes(doc).get(id)
+  if (note) note.set("hidden", !note.get("hidden"))
+}
+
 // `empty`: the note was left empty (blank-notes.md E4), so Recently Deleted leaves it out.
 export function softDelete(doc: Doc, id: string, { empty = false } = {}) {
   const note = getNotes(doc).get(id)
@@ -183,13 +194,14 @@ export function softDeleteAll(doc: Doc, ids: string[]) {
 }
 
 // Recently Deleted > Restore. The content was never removed (soft delete). Deleting a shared note
-// took everyone's access away first, so it comes back unshared.
+// took everyone's access away first, so it comes back unshared. Back in the list means not hidden.
 export function undelete(doc: Doc, id: string) {
   const note = getNotes(doc).get(id)
   if (!note) return
   doc.transact(() => {
     note.set("deleted", false)
     if (note.get("shared")) note.set("shared", false)
+    if (note.get("hidden")) note.set("hidden", false)
     if (note.get("empty")) note.delete("empty")
   })
 }
@@ -206,6 +218,7 @@ function readNote(note: YMap<unknown>, id: string): Note {
     pinned: !!note.get("pinned"),
     deleted: !!note.get("deleted"),
     deletedAt: note.get("deletedAt") as number | undefined,
+    hidden: !!note.get("hidden") || undefined,
     role: (note.get("role") as SharedRole | undefined) ?? undefined,
     shared: !!note.get("shared") || undefined,
     noAccess: !!note.get("noAccess") || undefined,
@@ -215,7 +228,8 @@ function readNote(note: YMap<unknown>, id: string): Note {
 // When a note was last opened, or its last edit if not opened since `openedAt` existed.
 export const lastOpened = (note: Note) => note.openedAt ?? note.updatedAt
 
-// Pinned first, then last opened. Soft-deleted notes are left out.
+// Pinned first, then last opened. Soft-deleted notes are left out. Hidden ones are not: the open note
+// is looked up here, and without its entry it would lose its title, role and actions.
 function readNotes(notes: NotesMap): Note[] {
   const list: Note[] = []
   notes.forEach((note, id) => {
