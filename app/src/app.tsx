@@ -39,6 +39,7 @@ import { type Notice, NoticeToast } from "@/editor/notice"
 import { PHONE_BAR_SLOT } from "@/editor/toolbar"
 import { ActionPanel } from "@/features/notes/action-panel"
 import { DeletedNotesDialog } from "@/features/notes/deleted-notes-dialog"
+import { HiddenNotesDialog } from "@/features/notes/hidden-notes-dialog"
 import type { NoteText } from "@/features/notes/note-meta"
 import { NoteSwitcher } from "@/features/notes/note-switcher"
 import { TopBar } from "@/features/notes/top-bar"
@@ -290,6 +291,7 @@ function NotesApp({
   const [actionsOpen, setActionsOpen] = React.useState(false)
   const [hotkeyOpen, setHotkeyOpen] = React.useState(false)
   const [deletedOpen, setDeletedOpen] = React.useState(false)
+  const [hiddenOpen, setHiddenOpen] = React.useState(false)
   const [openLinkOpen, setOpenLinkOpen] = React.useState(false)
   const [accountOpen, setAccountOpen] = React.useState(false)
   // Kept after closing (open: false) so the count does not change during the close animation.
@@ -420,7 +422,8 @@ function NotesApp({
     setNotice({ title: hiding ? "Note hidden" : "Note unhidden" })
   }
 
-  // A note picked in the switcher or restored from Recently Deleted: open it with the caret in it.
+  // A note picked in the switcher or in Hidden notes, or restored from Recently Deleted: open it with
+  // the caret in it.
   const openPicked = (id: string) => {
     openNote(id)
     setPickedId(id)
@@ -542,6 +545,14 @@ function NotesApp({
       run: () => setInviteOpen(true),
     },
     {
+      id: "hidden-notes",
+      label: "Show Hidden Notes",
+      icon: ViewIcon,
+      group: 3,
+      dialog: true,
+      run: () => setHiddenOpen(true),
+    },
+    {
       id: "deleted",
       label: "Show Recently Deleted Notes",
       icon: RestoreBinIcon,
@@ -653,6 +664,15 @@ function NotesApp({
       )}
       {deletedOpen && (
         <DeletedNotesDialog doc={doc} onOpenChange={setDeletedOpen} onRestored={openPicked} />
+      )}
+      {hiddenOpen && (
+        <HiddenNotesDialog
+          notes={notes.filter((note) => note.hidden)}
+          onOpenChange={setHiddenOpen}
+          onPick={openPicked}
+          // No toast: the row leaves the dialog, and a toast would cover the next ones.
+          onUnhide={(id) => toggleHidden(doc, id)}
+        />
       )}
       <InviteDialog info={joinInfo} open={inviteOpen} onOpenChange={setInviteOpen} />
       {/* Mounted only while open, so each open starts with an empty box. */}

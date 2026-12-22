@@ -1,6 +1,6 @@
 # Plan: Hidden notes
 
-Status (2026-12-22): **phases 1–2 done**, phases 3–4 not started. Release with phase 3: until then a hidden note can only be reached by its URL or Back / Forward.
+Status (2026-12-22): **phases 1–3 done**, checked by the owner on the web, the installed phone app (PWA) and the desktop app. Phase 4 (docs) left.
 
 Wanted: hide a note from the note list, and find it again under "Hidden notes". This declutters the list; it is not privacy (no PIN, no encryption, content stays readable on the device).
 
@@ -38,8 +38,10 @@ Done as (2026-12-22): as planned. Checked in headless Chrome against a productio
 
 ### Phase 3: hidden list (new `features/notes/hidden-notes-dialog.tsx`)
 
-- [ ] **3.1** Action Panel row "Show Hidden Notes" opens a dialog styled like Recently Deleted, last opened first, with an empty state.
-- [ ] **3.2** Clicking a note opens it with the caret in it. Its Unhide button puts it back in the list and keeps the dialog open. Deleting is done from the opened note.
+- [x] **3.1** Action Panel row "Show Hidden Notes" opens a dialog styled like Recently Deleted, last opened first, with an empty state.
+- [x] **3.2** Clicking a note opens it with the caret in it. Its Unhide button puts it back in the list and keeps the dialog open. Deleting is done from the opened note.
+
+Done as (2026-12-22): as planned. Unhide in the dialog shows no toast: the row leaving is the feedback, and the toast covered the next rows. Checked in headless Chrome, same setup as phase 2, also with the desktop app's styles at its smallest window (380×320): order, opening with the caret in the note, unhide by keyboard, restore, the empty state.
 
 ### Phase 4: docs
 
