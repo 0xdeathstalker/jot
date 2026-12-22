@@ -1,6 +1,6 @@
 # Plan: Hidden notes
 
-Status (2026-12-22): **phases 1–3 done**, checked by the owner on the web, the installed phone app (PWA) and the desktop app. Phase 4 (docs) left.
+Status (2026-12-22): **done** (phases 1–4), checked by the owner on the web, the installed phone app (PWA) and the desktop app.
 
 Wanted: hide a note from the note list, and find it again under "Hidden notes". This declutters the list; it is not privacy (no PIN, no encryption, content stays readable on the device).
 
@@ -45,7 +45,7 @@ Done as (2026-12-22): as planned. Unhide in the dialog shows no toast: the row l
 
 ### Phase 4: docs
 
-- [ ] **4.1** `docs/project-context.md`: the `hidden` field, §10 checkbox, §11 trap (do not filter in `useNotes`), §12 decision. Tick this plan.
+- [x] **4.1** `docs/project-context.md`: the `hidden` field, §10 checkbox, §11 trap (do not filter in `useNotes`), §12 decision. Tick this plan.
 
 ## Verification
 
