@@ -1,6 +1,6 @@
 # Plan: Hidden notes
 
-Status (2026-12-22): **planned**, implementation not started (paused by the owner).
+Status (2026-12-22): **phase 1 done**, phases 2–4 not started.
 
 Wanted: hide a note from the note list, and find it again under "Hidden notes". This declutters the list; it is not privacy (no PIN, no encryption, content stays readable on the device).
 
@@ -23,8 +23,10 @@ Wanted: hide a note from the note list, and find it again under "Hidden notes". 
 
 ### Phase 1: data (`sync/index-doc.ts`)
 
-- [ ] **1.1** Add `hidden?: boolean` to the note types and `readNote`; add `toggleHidden(doc, id)`, like `togglePin` (existing entries only).
-- [ ] **1.2** Clear `hidden` in `undelete`, and in `addSharedNote` when it brings back an entry that was deleted or had lost access.
+- [x] **1.1** Add `hidden?: boolean` to the note types and `readNote`; add `toggleHidden(doc, id)`, like `togglePin` (existing entries only).
+- [x] **1.2** Clear `hidden` in `undelete`, and in `addSharedNote` when it brings back an entry that was deleted or had lost access.
+
+Done as (2026-12-22): as planned. Checked with a throwaway script on a real Y.Doc: hide and unhide keep the pin, a missing id creates nothing, the flag reaches a second doc, restore unhides, and reopening a share link unhides only a note that was deleted or had lost access. Nothing uses it yet (phase 2), so the two-tab check waits for the UI.
 
 ### Phase 2: hide and unhide (`app.tsx`, `note-switcher.tsx`)
 
