@@ -140,18 +140,19 @@
    Font size stays >= 16px: smaller makes iOS Safari zoom on focus. */
 .ProseMirror {
   min-height: 60vh;
-  /* Room between the content and the floating toolbar above, and the bottom of the page. */
-  padding-block: 1.5rem 3rem;
+  /* Bottom: the toolbar floats over it (web, desktop app); keep the last lines clear of it. */
+  padding-block: 1.5rem 5rem;
   font-size: 1rem;
   line-height: 1.5;
   outline: none;
   caret-color: var(--primary);
 }
 
-/* Desktop app: the toolbar floats at the bottom of the window; keep the last lines clear of it.
-   Phone: the toolbar is a row under the note, nothing to clear. */
-.desktop .ProseMirror {
-  padding-bottom: 5rem;
+/* Phone: the toolbar is a row under the note, nothing to clear. */
+@media (width < 40rem) {
+  html:not(.desktop) .ProseMirror {
+    padding-bottom: 3rem;
+  }
 }
 
 .ProseMirror > * + * {

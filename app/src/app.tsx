@@ -36,7 +36,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Editor } from "@/editor/editor"
 import { type Notice, NoticeToast } from "@/editor/notice"
-import { PHONE_BAR_SLOT } from "@/editor/toolbar"
+import { BAR_SLOT } from "@/editor/toolbar"
 import { ActionPanel } from "@/features/notes/action-panel"
 import { DeletedNotesDialog } from "@/features/notes/deleted-notes-dialog"
 import { HiddenNotesDialog } from "@/features/notes/hidden-notes-dialog"
@@ -85,10 +85,6 @@ import { syncAllLocalData, useIndexSession, useSyncStatus } from "@/sync/provide
 // A new note is a draft until its first edit: not in the list yet (docs/plans/blank-notes.md).
 // Its id survives a reload in sessionStorage (per tab). A stored draft that is not the open note
 // was left some other way: drop its empty local copy.
-const SYNCING: Notice = {
-  title: "Syncing…",
-  description: "Getting changes from your other devices.",
-}
 const DRAFT_KEY = "jot-draft"
 function readDraft(noteId: string | null): string | null {
   try {
@@ -128,8 +124,8 @@ function NotesApp({
   // Welcome view on a device with no notes yet, before the server's list arrives: a line says the
   // notes are on their way, or that we are offline (docs/plans/welcome-sync-status.md). After
   // 400 ms, like "Syncing…", so a fast sync shows nothing. `synced` stays true once reached, so
-  // this happens once per session at most. "Syncing…" (top bar, web toast) is left out with no
-  // note open: the line says it there.
+  // this happens once per session at most. "Syncing…" (top bar) is left out with no note open: the
+  // line says it there.
   const waitingForList = loaded && !synced && notes.length === 0
   const [waitShown, setWaitShown] = React.useState(false)
   React.useEffect(() => {
@@ -304,7 +300,7 @@ function NotesApp({
   const [isDark, setDark] = useTheme()
   useScrollFade()
   const layout = useLayout()
-  useVisibleHeight(layout === "phone")
+  useVisibleHeight(layout !== "desktop")
   const [toolbarHidden, setToolbarHidden] = useToolbarHidden()
 
   // Sign out: push everything to the server first. Only if something could not be synced do we ask
@@ -530,8 +526,6 @@ function NotesApp({
       label: toolbarHidden ? "Show Toolbar" : "Hide Toolbar",
       icon: TextFontIcon,
       group: 2,
-      // Web keeps the toolbar in the top bar; there is nothing to hide.
-      hidden: layout === "web",
       run: () => setToolbarHidden(!toolbarHidden),
     },
     {
@@ -631,8 +625,8 @@ function NotesApp({
     // No sidebar (owner, 2026-11-28): one top bar on every platform, the note list in the switcher
     // (Ctrl/⌘+P), everything else in the Action Panel (Ctrl/⌘+K). Phase 10: the page does not
     // scroll; the top bar sits above the note's own scroll box, so the scrollbar spans the note only.
-    // Phone: as tall as the area above the keyboard (`--app-height`, hooks/use-visible-height.ts);
-    // the home-bar inset is under the keyboard while it is open.
+    // Phone and tablet: as tall as the area above the keyboard (`--app-height`,
+    // hooks/use-visible-height.ts); the home-bar inset is under the keyboard while it is open.
     <div className="flex h-[var(--app-height,100dvh)] flex-col pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] in-data-keyboard:pb-0">
       {isDesktop() ? (
         <React.Suspense fallback={<div className="h-[3.125rem] shrink-0" />}>
@@ -699,7 +693,7 @@ function NotesApp({
         />
       )}
 
-      {/* The only scroll box. The desktop app's fixed toolbar sits outside it; the note's own
+      {/* The only scroll box. The floating toolbar (web, desktop) sits outside it; the note's own
           bottom padding keeps its last lines clear of it. `sticky` (no inset, so laid out like
           `relative`, which the empty state needs) ends ProseMirror's scroll-into-view walk here:
           past this box it would scroll the window, which on iOS (keyboard over the page) pans the
@@ -748,8 +742,13 @@ function NotesApp({
           )}
         </div>
       </div>
-      {/* Phone: the editor's toolbar, a row under the note, so it sits on the keyboard by layout. */}
-      <div id={PHONE_BAR_SLOT} className="shrink-0 px-2 pt-1 pb-2 empty:hidden" />
+      {/* The editor's toolbar (docs/plans/web-bottom-toolbar.md), at the bottom of the shell, so it
+          sits on the keyboard by layout. Phone: a row under the note. Web and desktop: the slot has no
+          height and the bar floats up from it, over the note. */}
+      <div
+        id={BAR_SLOT}
+        className="relative shrink-0 empty:hidden phone:px-2 phone:pt-1 phone:pb-2"
+      />
 
       <AlertDialog
         open={!!confirmDelete?.open}
@@ -831,8 +830,6 @@ function NotesApp({
       </AlertDialog>
 
       <NoticeToast notice={notice} onClose={clearNotice} />
-      {/* A browser tab's top bar holds the toolbar, not the title: "Syncing…" is a toast there. */}
-      <NoticeToast notice={layout === "web" && noteSyncing ? SYNCING : null} />
       <InstallHint />
     </div>
   )

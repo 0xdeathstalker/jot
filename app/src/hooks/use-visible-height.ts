@@ -1,6 +1,6 @@
 import * as React from "react"
 
-// Phone: sizes the app to the area the keyboard leaves visible (docs/plans/typing-page-shift.md).
+// Phone and tablet: sizes the app to the area the keyboard leaves visible (docs/plans/typing-page-shift.md).
 // Android shrinks the page for the keyboard itself (`interactive-widget=resizes-content`). iOS
 // (Safari, Chrome, home-screen app) draws the keyboard over the page: only visualViewport shrinks,
 // so `100dvh` runs behind the keyboard. This sets `--app-height` (the shell's height) to the
