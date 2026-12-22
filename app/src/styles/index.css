@@ -186,7 +186,7 @@
   padding-left: 1.5rem;
 }
 
-/* Checklists (TaskList / TaskItem): checkbox beside the first line, no bullet, ticked items faded and struck through. */
+/* Checklists (TaskList / TaskItem): checkbox beside the first line, no bullet, ticked items faded (no strikethrough: owner, 2026-12-22). */
 .ProseMirror ul[data-type="taskList"] {
   list-style: none;
   padding-left: 0.25rem;
@@ -250,7 +250,6 @@
 
 .ProseMirror ul[data-type="taskList"] li[data-checked="true"] > div {
   opacity: 0.5;
-  text-decoration: line-through;
 }
 
 /* Viewers: TaskItem already reverts a click when the editor is read-only; also show it cannot be
