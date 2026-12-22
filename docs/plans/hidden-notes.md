@@ -1,6 +1,6 @@
 # Plan: Hidden notes
 
-Status (2026-12-22): **phase 1 done**, phases 2–4 not started.
+Status (2026-12-22): **phases 1–2 done**, phases 3–4 not started. Release with phase 3: until then a hidden note can only be reached by its URL or Back / Forward.
 
 Wanted: hide a note from the note list, and find it again under "Hidden notes". This declutters the list; it is not privacy (no PIN, no encryption, content stays readable on the device).
 
@@ -30,9 +30,11 @@ Done as (2026-12-22): as planned. Checked with a throwaway script on a real Y.Do
 
 ### Phase 2: hide and unhide (`app.tsx`, `note-switcher.tsx`)
 
-- [ ] **2.1** Use `visibleNotes` for the switcher, the start-up note (`lastId`) and `deletableIds`. Keep all notes for `currentNote`, `sharedKey`, `waitingForList` and the delete handlers.
-- [ ] **2.2** `handleToggleHidden`: toggle, close the note if it was open and is now hidden, toast "Note hidden" / "Note unhidden".
-- [ ] **2.3** Action Panel: "Hide Note" / "Unhide Note" for the open note (not for drafts), no shortcut. Switcher: Hide button on the highlighted row, between Pin and Delete.
+- [x] **2.1** Use `visibleNotes` for the switcher, the start-up note (`lastId`) and `deletableIds`. Keep all notes for `currentNote`, `sharedKey`, `waitingForList` and the delete handlers.
+- [x] **2.2** `handleToggleHidden`: toggle, close the note if it was open and is now hidden, toast "Note hidden" / "Note unhidden".
+- [x] **2.3** Action Panel: "Hide Note" / "Unhide Note" for the open note (not for drafts), no shortcut. Switcher: Hide button on the highlighted row, between Pin and Delete.
+
+Done as (2026-12-22): as planned. Checked in headless Chrome against a production build and a local Worker with a throwaway database, as two devices, one cut off from the server: a note hidden offline leaves the other device's list only after reconnecting; the other device keeps an open note open; search, start-up, Delete All, unhide and a hidden view-only note behave as decided above.
 
 ### Phase 3: hidden list (new `features/notes/hidden-notes-dialog.tsx`)
 
